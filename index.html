@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>寶貝集點系統</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --shawn: #FF6B6B; --shawn-light: #FFE8E8; --shawn-dark: #D94F4F;
+    --ray: #4ECDC4;   --ray-light: #E0FAF8;   --ray-dark: #38A39C;
+    --bg: #FFF9F0; --card-bg: #fff; --text: #2D2D2D; --sub: #888;
+    --shadow: 0 8px 32px rgba(0,0,0,.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: var(--bg); min-height: 100vh; color: var(--text); }
+
+  /* ══ SETUP SCREEN ══ */
+  #setup-screen {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 32px 20px;
+  }
+  .setup-card {
+    background: var(--card-bg); border-radius: 28px; padding: 28px 24px;
+    width: 100%; max-width: 420px; box-shadow: var(--shadow);
+  }
+  .setup-title {
+    font-family: 'Baloo 2', cursive; font-size: 1.4rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--shawn), var(--ray));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 4px;
+  }
+  .setup-sub { color: var(--sub); font-size: 0.82rem; margin-bottom: 24px; line-height: 1.6; }
+  .setup-label { font-size: 0.8rem; font-weight: 700; color: var(--sub); margin-bottom: 6px; display: block; }
+  .setup-input {
+    width: 100%; padding: 11px 14px; border-radius: 12px; border: 2px solid #eee;
+    font-family: 'Nunito', sans-serif; font-size: 0.9rem; color: var(--text);
+    background: #fafafa; outline: none; margin-bottom: 12px; transition: border .2s;
+  }
+  .setup-input:focus { border-color: var(--ray); background: #fff; }
+  .setup-row { display: flex; gap: 10px; }
+  .setup-row .setup-input { flex: 1; }
+  .setup-btn {
+    width: 100%; padding: 13px; border-radius: 14px; border: none;
+    font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 800;
+    cursor: pointer; color: #fff; margin-top: 4px;
+    background: linear-gradient(135deg, var(--shawn), var(--ray));
+    box-shadow: 0 4px 14px rgba(78,205,196,.3); transition: all .2s;
+  }
+  .setup-btn:hover { transform: translateY(-2px); }
+  .setup-err { color: #C62828; font-size: 0.82rem; font-weight: 700; margin-top: 8px; min-height: 1.2em; }
+  .setup-divider { border: none; border-top: 1px solid #eee; margin: 16px 0; }
+  .setup-note { font-size: 0.78rem; color: #bbb; text-align: center; line-height: 1.6; }
+  .setup-note a { color: var(--ray-dark); text-decoration: none; }
+
+  /* ══ LOGIN SCREEN ══ */
+  #login-screen {
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 32px 20px;
+  }
+  .login-logo { font-size: 3rem; margin-bottom: 8px; }
+  .login-title {
+    font-family: 'Baloo 2', cursive; font-size: 1.8rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--shawn), var(--ray));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 4px;
+  }
+  .login-sub { color: var(--sub); font-size: 0.85rem; margin-bottom: 36px; }
+  .login-card {
+    background: var(--card-bg); border-radius: 28px; padding: 28px 24px;
+    width: 100%; max-width: 360px; box-shadow: var(--shadow);
+  }
+  .role-select { display: flex; gap: 10px; margin-bottom: 20px; }
+  .role-btn {
+    flex: 1; padding: 12px; border-radius: 14px; border: 3px solid #eee;
+    font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 800;
+    cursor: pointer; background: #f5f5f5; color: var(--sub); transition: all .2s;
+  }
+  .role-btn.active { border-color: var(--ray); background: var(--ray-light); color: var(--ray-dark); }
+  .login-label { font-size: 0.8rem; font-weight: 700; color: var(--sub); margin-bottom: 6px; display: block; }
+  .pin-wrap { position: relative; margin-bottom: 16px; }
+  .pin-input {
+    width: 100%; padding: 14px 44px 14px 14px; border-radius: 14px; border: 2px solid #eee;
+    font-family: 'Nunito', sans-serif; font-size: 1.2rem; font-weight: 800;
+    color: var(--text); background: #fafafa; outline: none; transition: border .2s;
+    letter-spacing: .2em;
+  }
+  .pin-input:focus { border-color: var(--ray); background: #fff; }
+  .eye-btn {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; font-size: 1.1rem; color: var(--sub);
+  }
+  .login-btn {
+    width: 100%; padding: 14px; border-radius: 14px; border: none;
+    font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800;
+    cursor: pointer; color: #fff; margin-bottom: 12px;
+    background: linear-gradient(135deg, var(--shawn), var(--ray));
+    box-shadow: 0 4px 14px rgba(78,205,196,.3); transition: all .2s;
+  }
+  .login-btn:hover { transform: translateY(-2px); }
+  .faceid-btn {
+    width: 100%; padding: 12px; border-radius: 14px; border: 2px solid #eee;
+    font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 800;
+    cursor: pointer; background: #fff; color: var(--sub); transition: all .2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .faceid-btn:hover { border-color: var(--ray); color: var(--ray-dark); }
+  .faceid-btn.hidden { display: none; }
+  .login-err { color: #C62828; font-size: 0.82rem; font-weight: 700; text-align: center; margin-top: 10px; min-height: 1.2em; }
+  .reset-link { text-align: center; margin-top: 16px; font-size: 0.78rem; color: #ccc; }
+  .reset-link a { color: #bbb; cursor: pointer; text-decoration: underline; }
+
+  /* ══ MAIN APP ══ */
+  #app-screen { display: none; padding: 24px 16px 80px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    max-width: 600px; margin: 0 auto 20px;
+  }
+  .topbar-user { font-weight: 800; font-size: 0.9rem; color: var(--sub); }
+  .logout-btn {
+    padding: 6px 14px; border-radius: 20px; border: 2px solid #eee;
+    font-family: 'Nunito', sans-serif; font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; background: #fff; color: var(--sub); transition: all .2s;
+  }
+  .logout-btn:hover { border-color: #F44336; color: #F44336; }
+  h1.site-title {
+    font-family: 'Baloo 2', cursive; text-align: center; font-size: 2rem; font-weight: 800; margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--shawn), var(--ray));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .subtitle { text-align: center; color: var(--sub); font-size: 0.85rem; margin-bottom: 20px; }
+  #sync-status {
+    text-align: center; font-size: 0.78rem; font-weight: 700; margin-bottom: 18px;
+    padding: 6px 14px; border-radius: 20px; display: inline-block;
+    left: 50%; position: relative; transform: translateX(-50%);
+  }
+  #sync-status.connecting { background: #FFF3CD; color: #856404; }
+  #sync-status.connected  { background: #D1FAE5; color: #065F46; }
+  #sync-status.error      { background: #FFE8E8; color: #C62828; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 600px; margin: 0 auto 32px; }
+  .card { border-radius: 24px; padding: 22px 18px 18px; background: var(--card-bg); box-shadow: var(--shadow); text-align: center; transition: transform .2s; }
+  .card:hover { transform: translateY(-3px); }
+  .card.shawn { border-top: 6px solid var(--shawn); }
+  .card.ray   { border-top: 6px solid var(--ray); }
+  .card .avatar { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 10px; }
+  .shawn .avatar { background: var(--shawn-light); }
+  .ray   .avatar { background: var(--ray-light); }
+  .card .name { font-family: 'Baloo 2', cursive; font-size: 1.3rem; font-weight: 800; margin-bottom: 4px; }
+  .shawn .name { color: var(--shawn-dark); }
+  .ray   .name { color: var(--ray-dark); }
+  .card .score { font-size: 3rem; font-weight: 900; line-height: 1; margin: 6px 0; }
+  .shawn .score { color: var(--shawn); }
+  .ray   .score { color: var(--ray); }
+  .card .label { font-size: 0.75rem; color: var(--sub); font-weight: 700; letter-spacing:.05em; text-transform: uppercase; }
+  .stars { margin-top: 10px; font-size: 1.1rem; min-height: 1.4rem; }
+  .panel { background: var(--card-bg); border-radius: 24px; padding: 24px 20px; max-width: 600px; margin: 0 auto 28px; box-shadow: var(--shadow); }
+  .panel h2 { font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800; margin-bottom: 16px; }
+  .toggle-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .toggle-btn { flex: 1; padding: 10px; border: 3px solid transparent; border-radius: 14px; font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 800; cursor: pointer; background: #f5f5f5; color: var(--sub); transition: all .2s; }
+  .toggle-btn.active.shawn-btn { border-color: var(--shawn); background: var(--shawn-light); color: var(--shawn-dark); }
+  .toggle-btn.active.ray-btn   { border-color: var(--ray);   background: var(--ray-light);   color: var(--ray-dark); }
+  .row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .type-btn { flex: 1; padding: 10px; border-radius: 14px; border: 3px solid #eee; font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 800; cursor: pointer; background: #fff; transition: all .2s; }
+  .type-btn.plus.active  { background: #E8F9E8; border-color: #4CAF50; color: #2E7D32; }
+  .type-btn.minus.active { background: #FFE8E8; border-color: #F44336; color: #C62828; }
+  input[type=number], textarea { width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid #eee; font-family: 'Nunito', sans-serif; font-size: 1rem; color: var(--text); background: #fafafa; transition: border .2s; outline: none; margin-bottom: 12px; }
+  input[type=number]:focus, textarea:focus { border-color: var(--ray); background: #fff; }
+  textarea { resize: vertical; min-height: 70px; }
+  .submit-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800; cursor: pointer; color: #fff; background: linear-gradient(135deg, var(--shawn), var(--ray)); box-shadow: 0 4px 14px rgba(78,205,196,.3); transition: all .2s; }
+  .submit-btn:hover { transform: translateY(-2px); }
+  .submit-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .history-panel { background: var(--card-bg); border-radius: 24px; padding: 20px; max-width: 600px; margin: 0 auto; box-shadow: var(--shadow); }
+  .history-panel h2 { font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .clear-btn { font-size: 0.75rem; font-family: 'Nunito', sans-serif; font-weight: 700; color: #ccc; background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+  .clear-btn:hover { color: #F44336; }
+  .filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .filter-chip { padding: 5px 12px; border-radius: 20px; border: 2px solid #eee; font-size: 0.8rem; font-weight: 700; cursor: pointer; background: #fff; color: var(--sub); }
+  .filter-chip.active            { border-color: #555; color: #333; background: #f0f0f0; }
+  .filter-chip.shawn-chip.active { border-color: var(--shawn); color: var(--shawn-dark); background: var(--shawn-light); }
+  .filter-chip.ray-chip.active   { border-color: var(--ray);   color: var(--ray-dark);   background: var(--ray-light); }
+  .history-list { display: flex; flex-direction: column; gap: 10px; }
+  .history-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #fafafa; border-left: 5px solid transparent; animation: slideIn .3s ease; }
+  @keyframes slideIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+  .history-item.shawn-item { border-left-color: var(--shawn); }
+  .history-item.ray-item   { border-left-color: var(--ray); }
+  .hi-badge { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+  .hi-body { flex: 1; min-width: 0; }
+  .hi-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
+  .hi-name { font-weight: 800; font-size: 0.9rem; }
+  .shawn-item .hi-name { color: var(--shawn-dark); }
+  .ray-item   .hi-name { color: var(--ray-dark); }
+  .hi-pts { font-weight: 900; font-size: 0.95rem; padding: 2px 8px; border-radius: 20px; }
+  .plus-pts  { background: #E8F9E8; color: #2E7D32; }
+  .minus-pts { background: #FFE8E8; color: #C62828; }
+  .hi-note { font-size: 0.83rem; color: var(--sub); margin-top: 2px; word-break: break-word; }
+  .hi-time { font-size: 0.75rem; color: #ccc; font-weight: 600; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+  .empty-state { text-align: center; color: #ccc; font-size: 0.95rem; padding: 30px 0; }
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #2D2D2D; color: #fff; padding: 12px 24px; border-radius: 30px; font-weight: 700; font-size: 0.95rem; box-shadow: 0 8px 24px rgba(0,0,0,.2); transition: transform .3s cubic-bezier(.34,1.56,.64,1); z-index: 999; white-space: nowrap; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  @media (max-width: 420px) { .cards { gap: 10px; } .card .score { font-size: 2.4rem; } }
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP ══ -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-title">⭐ 首次設定</div>
+    <div class="setup-sub">
+      請填入你的 Firebase 設定與家庭資訊。<br>
+      只需要設定一次，之後自動記住。<br>
+      不知道怎麼取得 Firebase 設定？
+      <a href="https://github.com/lubart0618/kids-points-system#readme" target="_blank">查看教學 →</a>
+    </div>
+
+    <label class="setup-label">🔥 Firebase Database URL</label>
+    <input class="setup-input" id="s-dburl" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app">
+
+    <label class="setup-label">🔑 Firebase API Key</label>
+    <input class="setup-input" id="s-apikey" placeholder="AIzaSy...">
+
+    <label class="setup-label">📁 Firebase Project ID</label>
+    <input class="setup-input" id="s-projectid" placeholder="your-project-id">
+
+    <label class="setup-label">📱 Firebase App ID</label>
+    <input class="setup-input" id="s-appid" placeholder="1:000000000000:web:xxxxxxxxxxxxxxxxxx">
+
+    <hr class="setup-divider">
+
+    <label class="setup-label">👦 小孩一的名字</label>
+    <input class="setup-input" id="s-kid1" placeholder="例如：Shawn">
+
+    <label class="setup-label">👧 小孩二的名字</label>
+    <input class="setup-input" id="s-kid2" placeholder="例如：Ray">
+
+    <hr class="setup-divider">
+
+    <label class="setup-label">👨 爸爸的登入密碼</label>
+    <input class="setup-input" id="s-pwd-dad" type="password" placeholder="例如：0618">
+
+    <label class="setup-label">👩 媽媽的登入密碼</label>
+    <input class="setup-input" id="s-pwd-mom" type="password" placeholder="例如：0427">
+
+    <button class="setup-btn" onclick="doSetup()">開始使用 🚀</button>
+    <div class="setup-err" id="setup-err"></div>
+
+    <hr class="setup-divider">
+    <div class="setup-note">
+      設定資料僅儲存在你的裝置上，不會上傳到任何伺服器。<br>
+      點數資料會同步到你自己的 Firebase 資料庫。
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-logo">⭐</div>
+  <div class="login-title" id="app-title">寶貝集點系統</div>
+  <div class="login-sub">請先登入才能管理點數</div>
+  <div class="login-card">
+    <div class="role-select">
+      <button class="role-btn active" id="role-dad" onclick="selectRole('dad')">👨 爸爸</button>
+      <button class="role-btn" id="role-mom" onclick="selectRole('mom')">👩 媽媽</button>
+    </div>
+    <label class="login-label">密碼</label>
+    <div class="pin-wrap">
+      <input class="pin-input" type="password" id="pin-input" placeholder="輸入密碼"
+             inputmode="numeric" maxlength="10" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="eye-btn" onclick="toggleEye()">👁</button>
+    </div>
+    <button class="login-btn" onclick="doLogin()">登入</button>
+    <button class="faceid-btn hidden" id="faceid-btn" onclick="doFaceID()">
+      👁 使用 Face ID / 指紋登入
+    </button>
+    <div class="login-err" id="login-err"></div>
+    <div class="reset-link"><a onclick="resetSetup()">重新設定系統</a></div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app-screen">
+  <div class="topbar">
+    <div class="topbar-user" id="topbar-user"></div>
+    <button class="logout-btn" onclick="doLogout()">登出</button>
+  </div>
+  <h1 class="site-title">⭐ <span id="app-title2">寶貝集點系統</span></h1>
+  <p class="subtitle">記錄每一個值得被看見的表現 🌈</p>
+  <div id="sync-status" class="connecting">⏳ 連線中...</div>
+
+  <div class="cards">
+    <div class="card shawn">
+      <div class="avatar" id="kid1-avatar">👦</div>
+      <div class="name" id="kid1-name">小孩一</div>
+      <div class="score" id="kid1-score">0</div>
+      <div class="label">點數</div>
+      <div class="stars" id="kid1-stars"></div>
+    </div>
+    <div class="card ray">
+      <div class="avatar" id="kid2-avatar">👧</div>
+      <div class="name" id="kid2-name">小孩二</div>
+      <div class="score" id="kid2-score">0</div>
+      <div class="label">點數</div>
+      <div class="stars" id="kid2-stars"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>✏️ 新增點數</h2>
+    <div class="toggle-row">
+      <button class="toggle-btn shawn-btn active" id="btn-kid1" onclick="selectKid('kid1')">👦 <span id="btn-kid1-name">小孩一</span></button>
+      <button class="toggle-btn ray-btn" id="btn-kid2" onclick="selectKid('kid2')">👧 <span id="btn-kid2-name">小孩二</span></button>
+    </div>
+    <div class="row">
+      <button class="type-btn plus active" id="btn-plus" onclick="selectType('plus')">👍 加點</button>
+      <button class="type-btn minus" id="btn-minus" onclick="selectType('minus')">👎 扣點</button>
+    </div>
+    <input type="number" id="pts-input" placeholder="點數（例如：5）" min="1" max="100">
+    <textarea id="note-input" placeholder="備注：因為什麼表現？"></textarea>
+    <button class="submit-btn" id="submit-btn" onclick="addPoints()">確認送出 🎉</button>
+  </div>
+
+  <div class="history-panel">
+    <h2>
+      <span>📋 加減點紀錄</span>
+      <button class="clear-btn" onclick="clearHistory()">清除全部</button>
+    </h2>
+    <div class="filter-row">
+      <button class="filter-chip active" id="chip-all"   onclick="setFilter('all')">全部</button>
+      <button class="filter-chip shawn-chip" id="chip-kid1" onclick="setFilter('kid1')">👦 <span class="chip-kid1-name">小孩一</span></button>
+      <button class="filter-chip ray-chip"   id="chip-kid2" onclick="setFilter('kid2')">👧 <span class="chip-kid2-name">小孩二</span></button>
+      <button class="filter-chip" id="chip-plus"  onclick="setFilter('plus')">👍 加點</button>
+      <button class="filter-chip" id="chip-minus" onclick="setFilter('minus')">👎 扣點</button>
+    </div>
+    <div class="history-list" id="history-list"><div class="empty-state">連線中...</div></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+// ══════════════════════════════
+// CONFIG — 從 localStorage 讀取使用者設定
+// ══════════════════════════════
+function getConfig() {
+  const raw = localStorage.getItem('kp_config');
+  return raw ? JSON.parse(raw) : null;
+}
+function saveConfig(cfg) {
+  localStorage.setItem('kp_config', JSON.stringify(cfg));
+}
+
+// ══════════════════════════════
+// SETUP
+// ══════════════════════════════
+window.doSetup = function() {
+  const dbUrl     = document.getElementById('s-dburl').value.trim();
+  const apiKey    = document.getElementById('s-apikey').value.trim();
+  const projectId = document.getElementById('s-projectid').value.trim();
+  const appId     = document.getElementById('s-appid').value.trim();
+  const kid1      = document.getElementById('s-kid1').value.trim();
+  const kid2      = document.getElementById('s-kid2').value.trim();
+  const pwdDad    = document.getElementById('s-pwd-dad').value.trim();
+  const pwdMom    = document.getElementById('s-pwd-mom').value.trim();
+  const err       = document.getElementById('setup-err');
+
+  if (!dbUrl || !apiKey || !projectId || !appId)
+    return (err.textContent = '請填寫所有 Firebase 設定欄位');
+  if (!kid1 || !kid2)
+    return (err.textContent = '請填寫兩個小孩的名字');
+  if (!pwdDad || !pwdMom)
+    return (err.textContent = '請設定爸爸和媽媽的密碼');
+
+  saveConfig({ dbUrl, apiKey, projectId, appId, kid1, kid2, pwdDad, pwdMom });
+  location.reload();
+};
+
+window.resetSetup = function() {
+  if (!confirm('確定要重新設定？所有本機設定將清除（Firebase 的點數資料不受影響）')) return;
+  localStorage.removeItem('kp_config');
+  localStorage.removeItem('kp_cred_dad');
+  localStorage.removeItem('kp_cred_mom');
+  sessionStorage.removeItem('kp_role');
+  location.reload();
+};
+
+// ══════════════════════════════
+// INIT — 根據是否有設定決定顯示哪個畫面
+// ══════════════════════════════
+const cfg = getConfig();
+
+if (!cfg) {
+  document.getElementById('setup-screen').style.display = 'flex';
+} else {
+  // 套用小孩名字
+  applyKidNames(cfg);
+  document.getElementById('setup-screen').style.display = 'none';
+
+  // 動態載入 Firebase
+  initApp(cfg);
+}
+
+function applyKidNames(cfg) {
+  document.getElementById('kid1-name').textContent    = cfg.kid1;
+  document.getElementById('kid2-name').textContent    = cfg.kid2;
+  document.getElementById('btn-kid1-name').textContent = cfg.kid1;
+  document.getElementById('btn-kid2-name').textContent = cfg.kid2;
+  document.querySelectorAll('.chip-kid1-name').forEach(el => el.textContent = cfg.kid1);
+  document.querySelectorAll('.chip-kid2-name').forEach(el => el.textContent = cfg.kid2);
+}
+
+async function initApp(cfg) {
+  const { initializeApp }  = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js");
+  const { getDatabase, ref, onValue, set, push, remove } = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js");
+
+  const firebaseConfig = {
+    apiKey:            cfg.apiKey,
+    authDomain:        `${cfg.projectId}.firebaseapp.com`,
+    databaseURL:       cfg.dbUrl,
+    projectId:         cfg.projectId,
+    storageBucket:     `${cfg.projectId}.firebasestorage.app`,
+    appId:             cfg.appId
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getDatabase(app);
+
+  // ── Passwords ──
+  const PASSWORDS  = { dad: cfg.pwdDad, mom: cfg.pwdMom };
+  const ROLE_NAMES = { dad: '👨 爸爸', mom: '👩 媽媽' };
+
+  // ── State ──
+  let currentRole   = 'dad';
+  let selectedKid   = 'kid1';
+  let selectedType  = 'plus';
+  let currentFilter = 'all';
+  let allRecords    = [];
+  let scores        = { kid1: 0, kid2: 0 };
+
+  // ══ LOGIN ══
+  window.selectRole = function(role) {
+    currentRole = role;
+    document.getElementById('role-dad').classList.toggle('active', role === 'dad');
+    document.getElementById('role-mom').classList.toggle('active', role === 'mom');
+    document.getElementById('pin-input').value = '';
+    document.getElementById('login-err').textContent = '';
+    checkBiometric();
+  };
+
+  window.toggleEye = function() {
+    const inp = document.getElementById('pin-input');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  };
+
+  window.doLogin = function() {
+    const pin = document.getElementById('pin-input').value.trim();
+    if (pin === PASSWORDS[currentRole]) {
+      loginSuccess(currentRole);
+    } else {
+      document.getElementById('login-err').textContent = '密碼錯誤，請再試一次 🔒';
+      document.getElementById('pin-input').value = '';
+    }
+  };
+
+  function loginSuccess(role) {
+    sessionStorage.setItem('kp_role', role);
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'block';
+    document.getElementById('topbar-user').textContent = `登入身份：${ROLE_NAMES[role]}`;
+    document.getElementById('login-err').textContent = '';
+    initFirebaseListeners();
+    const credId = localStorage.getItem(`kp_cred_${role}`);
+    if (!credId) setTimeout(() => offerBiometricRegister(role), 1200);
+  }
+
+  window.doLogout = function() {
+    sessionStorage.removeItem('kp_role');
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app-screen').style.display = 'none';
+    document.getElementById('pin-input').value = '';
+  };
+
+  // Auto-login
+  const savedRole = sessionStorage.getItem('kp_role');
+  if (savedRole && PASSWORDS[savedRole]) {
+    currentRole = savedRole;
+    document.getElementById('login-screen').style.display = 'flex';
+    loginSuccess(savedRole);
+  } else {
+    document.getElementById('login-screen').style.display = 'flex';
+    checkBiometric();
+  }
+
+  // ══ BIOMETRIC ══
+  function checkBiometric() {
+    if (!window.PublicKeyCredential) return;
+    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok => {
+      const credId = localStorage.getItem(`kp_cred_${currentRole}`);
+      document.getElementById('faceid-btn').classList.toggle('hidden', !(ok && credId));
+    });
+  }
+
+  async function offerBiometricRegister(role) {
+    if (!window.PublicKeyCredential) return;
+    const ok = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    if (!ok) return;
+    if (!confirm('要啟用 Face ID / 指紋快速登入嗎？\n下次就不用輸入密碼了！')) return;
+    try {
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      const cred = await navigator.credentials.create({ publicKey: {
+        challenge,
+        rp: { name: '寶貝集點系統' },
+        user: { id: new TextEncoder().encode(`kidspoints_${role}`), name: role, displayName: ROLE_NAMES[role] },
+        pubKeyCredParams: [{ type:'public-key', alg:-7 }, { type:'public-key', alg:-257 }],
+        authenticatorSelection: { authenticatorAttachment:'platform', userVerification:'required' },
+        timeout: 60000
+      }});
+      localStorage.setItem(`kp_cred_${role}`, btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
+      showToast('Face ID 設定成功！下次可以直接用臉登入 😊');
+    } catch(e) {}
+  }
+
+  window.doFaceID = async function() {
+    const credIdB64 = localStorage.getItem(`kp_cred_${currentRole}`);
+    if (!credIdB64) { document.getElementById('login-err').textContent = '尚未設定 Face ID'; return; }
+    try {
+      const challenge  = crypto.getRandomValues(new Uint8Array(32));
+      const credIdBytes = Uint8Array.from(atob(credIdB64), c => c.charCodeAt(0));
+      await navigator.credentials.get({ publicKey: {
+        challenge,
+        allowCredentials: [{ type:'public-key', id:credIdBytes, transports:['internal'] }],
+        userVerification: 'required', timeout: 60000
+      }});
+      loginSuccess(currentRole);
+      showToast(`歡迎回來，${ROLE_NAMES[currentRole]}！`);
+    } catch(e) {
+      document.getElementById('login-err').textContent = 'Face ID 驗證失敗，請改用密碼';
+    }
+  };
+
+  // ══ FIREBASE LISTENERS ══
+  let fbInited = false;
+  function initFirebaseListeners() {
+    if (fbInited) return;
+    fbInited = true;
+    onValue(ref(db, 'scores'), snap => {
+      const d = snap.val() || {};
+      scores.kid1 = d.kid1 || 0;
+      scores.kid2 = d.kid2 || 0;
+      renderScores();
+      setStatus('connected', '🟢 雲端同步中');
+    }, () => setStatus('error', '❌ 連線失敗'));
+
+    onValue(ref(db, 'records'), snap => {
+      allRecords = [];
+      const d = snap.val();
+      if (d) { Object.entries(d).forEach(([k,v]) => allRecords.push({...v,key:k})); }
+      allRecords.sort((a,b) => b.ts - a.ts);
+      renderHistory();
+    });
+  }
+
+  function setStatus(type, msg) {
+    const el = document.getElementById('sync-status');
+    el.className = type; el.textContent = msg;
+  }
+
+  // ══ APP LOGIC ══
+  window.selectKid = function(kid) {
+    selectedKid = kid;
+    document.getElementById('btn-kid1').classList.toggle('active', kid === 'kid1');
+    document.getElementById('btn-kid2').classList.toggle('active', kid === 'kid2');
+  };
+
+  window.selectType = function(type) {
+    selectedType = type;
+    document.getElementById('btn-plus').classList.toggle('active', type === 'plus');
+    document.getElementById('btn-minus').classList.toggle('active', type === 'minus');
+  };
+
+  window.setFilter = function(f) {
+    currentFilter = f;
+    ['all','kid1','kid2','plus','minus'].forEach(k =>
+      document.getElementById('chip-'+k)?.classList.toggle('active', k===f));
+    renderHistory();
+  };
+
+  window.addPoints = async function() {
+    const pts  = parseInt(document.getElementById('pts-input').value);
+    const note = document.getElementById('note-input').value.trim();
+    if (!pts || pts <= 0) { showToast('請輸入有效的點數 🔢'); return; }
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    const delta    = selectedType === 'plus' ? pts : -pts;
+    const newScore = Math.max(0, (scores[selectedKid] || 0) + delta);
+    const kidName  = selectedKid === 'kid1' ? cfg.kid1 : cfg.kid2;
+    const now      = new Date();
+    try {
+      await set(ref(db, `scores/${selectedKid}`), newScore);
+      await push(ref(db, 'records'), {
+        kid: selectedKid, type: selectedType, pts, delta,
+        note: note || '（未填備注）',
+        time: now.toLocaleString('zh-TW', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }),
+        operator: ROLE_NAMES[currentRole],
+        ts: now.getTime()
+      });
+      document.getElementById('pts-input').value  = '';
+      document.getElementById('note-input').value = '';
+      showToast(`${kidName} ${delta>0?'+':''}${delta} 點！`);
+    } catch(e) { showToast('儲存失敗 😢'); }
+    btn.disabled = false;
+  };
+
+  window.clearHistory = async function() {
+    if (!confirm('確定要清除所有紀錄並重置點數嗎？')) return;
+    try {
+      await set(ref(db, 'scores'), { kid1: 0, kid2: 0 });
+      await remove(ref(db, 'records'));
+      showToast('已清除所有紀錄 🗑️');
+    } catch(e) { showToast('清除失敗 😢'); }
+  };
+
+  function renderScores() {
+    ['kid1','kid2'].forEach((kid, i) => {
+      const s = scores[kid] || 0;
+      document.getElementById(`${kid}-score`).textContent = s;
+      document.getElementById(`${kid}-stars`).textContent = '⭐'.repeat(Math.min(5, Math.floor(s/10)));
+    });
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    const f = currentFilter;
+    let filtered = allRecords.filter(r => {
+      if (f === 'all') return true;
+      if (f === 'kid1' || f === 'kid2') return r.kid === f;
+      if (f === 'plus' || f === 'minus') return r.type === f;
+      return true;
+    });
+    if (!filtered.length) { list.innerHTML = '<div class="empty-state">還沒有紀錄哦 ✨</div>'; return; }
+    list.innerHTML = filtered.map(r => {
+      const kidName  = r.kid === 'kid1' ? cfg.kid1 : cfg.kid2;
+      const kidClass = r.kid === 'kid1' ? 'shawn' : 'ray';
+      const sign     = r.delta > 0 ? '+' : '';
+      const ptsClass = r.type === 'plus' ? 'plus-pts' : 'minus-pts';
+      const icon     = r.type === 'plus' ? '👍' : '👎';
+      const op       = r.operator ? ` · ${r.operator}` : '';
+      return `
+        <div class="history-item ${kidClass}-item">
+          <div class="hi-badge">${icon}</div>
+          <div class="hi-body">
+            <div class="hi-top">
+              <span class="hi-name">${esc(kidName)}</span>
+              <span class="hi-pts ${ptsClass}">${sign}${r.delta} 點</span>
+            </div>
+            <div class="hi-note">${esc(r.note)}</div>
+          </div>
+          <div class="hi-time">${r.time}${op}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  window.showToast = function(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  };
+}
+</script>
+</body>
+</html>
