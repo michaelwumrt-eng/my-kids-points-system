@@ -362,6 +362,26 @@ body {
   font-size: 0.73rem;
   color: var(--muted);
 }
+.join-card {
+  margin-top: 14px;
+}
+.join-card .section-sub {
+  margin-bottom: 12px;
+}
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+}
+.settings-actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 6px;
+}
+.settings-actions .btn-outline,
+.settings-actions .btn-primary {
+  margin-top: 0;
+}
 
 /* ── SYNC BAR ── */
 .sync-bar {
@@ -574,6 +594,8 @@ body {
   .score-grid { gap: 10px; }
   .sc-score { font-size: 2.2rem; }
   .card { padding: 22px 16px; }
+  .settings-grid { grid-template-columns: 1fr; }
+  .settings-actions { flex-direction: column; }
 }
 </style>
 </head>
@@ -668,6 +690,16 @@ body {
   <div style="margin-top:14px; font-size:0.78rem; color:var(--muted); text-align:center; max-width:360px; line-height:1.7;">
     已有帳號？<a href="#" onclick="showLogin()" style="color:var(--sky-deep); font-weight:700;">點此登入</a><br>
     點數資料儲存在雲端，任何裝置都能同步。
+  </div>
+  <div class="card join-card">
+    <div class="section-title">加入已建立的家庭</div>
+    <div class="section-sub">如果家裡另一位家長已經建立好家庭，直接輸入家庭代碼就能加入，不用再重建一次。</div>
+    <div class="field">
+      <label>家庭代碼</label>
+      <input id="setup-join-family-id" placeholder="輸入家庭代碼，例如 family_...">
+    </div>
+    <button class="btn-outline" onclick="joinFamilyFromSetup()">載入家庭帳號</button>
+    <div class="err" id="setup-join-err"></div>
   </div>
 </div>
 
@@ -770,6 +802,85 @@ body {
       </div>
       <div class="history-list" id="history-list"><div class="empty">還沒有紀錄哦 ✨</div></div>
     </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">⚙️ 家庭設定</div>
+      </div>
+      <div class="section-sub" style="margin-bottom:14px;">需要修改家庭名稱、小孩資料或密碼時，可以直接在這裡更新。</div>
+
+      <div class="field">
+        <label>家庭暱稱</label>
+        <input id="edit-family" maxlength="20">
+      </div>
+
+      <div class="settings-grid">
+        <div>
+          <div class="field">
+            <label>小孩一名字</label>
+            <input id="edit-kid1" maxlength="10">
+          </div>
+          <div class="field">
+            <div class="cp-label">小孩一圖示</div>
+            <div class="choice-row">
+              <button class="choice-btn active" id="edit-gender-k1-boy" onclick="pickEditGender(1,'boy',this)">👦 男孩</button>
+              <button class="choice-btn" id="edit-gender-k1-girl" onclick="pickEditGender(1,'girl',this)">👧 女孩</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="cp-label">小孩一顏色</div>
+            <div class="color-pick-row" id="edit-cp1">
+              <div class="cp-swatch selected" data-theme="rose"   style="background:#FB7185" onclick="pickEditColor(1,'rose',this)"   title="玫瑰粉"></div>
+              <div class="cp-swatch"          data-theme="sky"    style="background:#38BDF8" onclick="pickEditColor(1,'sky',this)"    title="天空藍"></div>
+              <div class="cp-swatch"          data-theme="purple" style="background:#A78BFA" onclick="pickEditColor(1,'purple',this)" title="薰衣草紫"></div>
+              <div class="cp-swatch"          data-theme="green"  style="background:#4ADE80" onclick="pickEditColor(1,'green',this)"  title="嫩草綠"></div>
+              <div class="cp-swatch"          data-theme="amber"  style="background:#FBBF24" onclick="pickEditColor(1,'amber',this)"  title="陽光橘"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="field">
+            <label>小孩二名字</label>
+            <input id="edit-kid2" maxlength="10">
+          </div>
+          <div class="field">
+            <div class="cp-label">小孩二圖示</div>
+            <div class="choice-row">
+              <button class="choice-btn" id="edit-gender-k2-boy" onclick="pickEditGender(2,'boy',this)">👦 男孩</button>
+              <button class="choice-btn active" id="edit-gender-k2-girl" onclick="pickEditGender(2,'girl',this)">👧 女孩</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="cp-label">小孩二顏色</div>
+            <div class="color-pick-row" id="edit-cp2">
+              <div class="cp-swatch"          data-theme="rose"   style="background:#FB7185" onclick="pickEditColor(2,'rose',this)"   title="玫瑰粉"></div>
+              <div class="cp-swatch"          data-theme="sky"    style="background:#38BDF8" onclick="pickEditColor(2,'sky',this)"    title="天空藍"></div>
+              <div class="cp-swatch selected" data-theme="purple" style="background:#A78BFA" onclick="pickEditColor(2,'purple',this)" title="薰衣草紫"></div>
+              <div class="cp-swatch"          data-theme="green"  style="background:#4ADE80" onclick="pickEditColor(2,'green',this)"  title="嫩草綠"></div>
+              <div class="cp-swatch"          data-theme="amber"  style="background:#FBBF24" onclick="pickEditColor(2,'amber',this)"  title="陽光橘"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>爸爸密碼</label>
+          <input id="edit-dad" type="password" maxlength="20">
+        </div>
+        <div class="field">
+          <label>媽媽密碼</label>
+          <input id="edit-mom" type="password" maxlength="20">
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <button class="btn-outline" style="flex:1;" onclick="fillSettingsForm()">重設表單</button>
+        <button class="btn-primary" style="flex:1;" id="save-settings-btn" onclick="saveSettings()">儲存設定</button>
+      </div>
+      <div class="err" id="settings-err"></div>
+    </div>
   </div>
 </div>
 
@@ -781,8 +892,8 @@ body {
    填入你的 Supabase URL 和 anon key
    取得方式見「部署說明.md」
 ════════════════════════════════════════════════ */
-const SUPABASE_URL     = 'https://crcafciifnicheleuzlp.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNyY2FmY2lpZm5pY2hlbGV1emxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDUzMDcsImV4cCI6MjA5MDgyMTMwN30.BrvFTjt_FyJfPS8XNCxoI8xBqN6qExnLDYHkNTXWqBU';
+const SUPABASE_URL     = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 
 /* ── 5 種顏色主題定義 ── */
 const THEMES = {
@@ -812,6 +923,10 @@ let kid1Color = 'rose';
 let kid2Color = 'purple';
 let kid1Gender = 'boy';
 let kid2Gender = 'girl';
+let editKid1Color = 'rose';
+let editKid2Color = 'purple';
+let editKid1Gender = 'boy';
+let editKid2Gender = 'girl';
 
 const LOCAL_KEY = 'kidspoints_family_id';
 
@@ -829,6 +944,21 @@ window.pickGender = function(kid, gender, el) {
   el.classList.add('active');
   if (kid === 1) kid1Gender = gender;
   else kid2Gender = gender;
+};
+
+window.pickEditGender = function(kid, gender, el) {
+  document.querySelectorAll(`[id^="edit-gender-k${kid}-"]`).forEach(btn => btn.classList.remove('active'));
+  el.classList.add('active');
+  if (kid === 1) editKid1Gender = gender;
+  else editKid2Gender = gender;
+};
+
+window.pickEditColor = function(kid, theme, el) {
+  const cpId = `edit-cp${kid}`;
+  document.querySelectorAll(`#${cpId} .cp-swatch`).forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  if (kid === 1) editKid1Color = theme;
+  else editKid2Color = theme;
 };
 
 /* ── INIT ── */
@@ -869,6 +999,18 @@ async function fetchFamily(id) {
 
 function getKidIcon(gender) {
   return GENDER_ICONS[gender] || GENDER_ICONS.boy;
+}
+
+function syncChoiceButtons(prefix, value) {
+  document.querySelectorAll(`[id^="${prefix}"]`).forEach(btn => btn.classList.remove('active'));
+  const target = document.getElementById(`${prefix}${value}`);
+  if (target) target.classList.add('active');
+}
+
+function syncColorButtons(cpId, theme) {
+  document.querySelectorAll(`#${cpId} .cp-swatch`).forEach(s =>
+    s.classList.toggle('selected', s.dataset.theme === theme)
+  );
 }
 
 function showScreen(id) {
@@ -954,6 +1096,27 @@ function applyNames() {
   document.getElementById('chip-k2-icon').textContent = icon2;
 }
 
+function fillSettingsForm() {
+  if (!family) return;
+  document.getElementById('edit-family').value = family.name || '';
+  document.getElementById('edit-kid1').value = family.kid1 || '';
+  document.getElementById('edit-kid2').value = family.kid2 || '';
+  document.getElementById('edit-dad').value = family.pwd_dad || '';
+  document.getElementById('edit-mom').value = family.pwd_mom || '';
+
+  editKid1Gender = family.gender_k1 || 'boy';
+  editKid2Gender = family.gender_k2 || 'girl';
+  editKid1Color = family.color_k1 || 'rose';
+  editKid2Color = family.color_k2 || 'purple';
+
+  syncChoiceButtons('edit-gender-k1-', editKid1Gender);
+  syncChoiceButtons('edit-gender-k2-', editKid2Gender);
+  syncColorButtons('edit-cp1', editKid1Color);
+  syncColorButtons('edit-cp2', editKid2Color);
+
+  document.getElementById('settings-err').textContent = '';
+}
+
 /* ── SETUP ── */
 window.doSetup = async function() {
   const familyName = v('s-family');
@@ -1026,6 +1189,7 @@ function loginSuccess(role) {
   const names = { dad: '👨 爸爸', mom: '👩 媽媽' };
   document.getElementById('topbar-who').textContent = `登入身份：${names[role]}`;
   showScreen('screen-app');
+  fillSettingsForm();
   loadData();
   if (pollInterval) clearInterval(pollInterval);
   pollInterval = setInterval(loadData, 8000);
@@ -1057,6 +1221,26 @@ window.joinFamily = async function() {
   toast('家庭帳號已載入，請選擇爸爸或媽媽後登入');
 };
 
+window.joinFamilyFromSetup = async function() {
+  const input = document.getElementById('setup-join-family-id');
+  const err = document.getElementById('setup-join-err');
+  const familyId = input.value.trim();
+  if (!familyId) return (err.textContent = '請先輸入家庭代碼');
+  err.textContent = '';
+
+  const data = await fetchFamily(familyId);
+  if (!data) return (err.textContent = '找不到這個家庭代碼，請確認後再試一次');
+
+  family = data;
+  localStorage.setItem(LOCAL_KEY, familyId);
+  applyThemes();
+  applyNames();
+  fillSettingsForm();
+  showLogin();
+  input.value = '';
+  toast('家庭帳號已載入，請選擇爸爸或媽媽後登入');
+};
+
 window.copyFamilyCode = async function() {
   if (!family?.id) return;
   try {
@@ -1074,6 +1258,51 @@ window.switchFamily = function() {
   if (pollInterval) clearInterval(pollInterval);
   family = null;
   showSetup();
+};
+
+window.saveSettings = async function() {
+  if (!family) return;
+
+  const familyName = v('edit-family');
+  const kid1 = v('edit-kid1');
+  const kid2 = v('edit-kid2');
+  const pwdDad = document.getElementById('edit-dad').value.trim();
+  const pwdMom = document.getElementById('edit-mom').value.trim();
+  const err = document.getElementById('settings-err');
+  const btn = document.getElementById('save-settings-btn');
+
+  if (!familyName) return (err.textContent = '請填寫家庭暱稱');
+  if (!kid1 || !kid2) return (err.textContent = '請填寫兩個小孩的名字');
+  if (!pwdDad || !pwdMom) return (err.textContent = '請設定爸爸和媽媽的密碼');
+  if (editKid1Color === editKid2Color) return (err.textContent = '兩個小孩的顏色不能一樣哦！請各選不同的顏色');
+  err.textContent = '';
+  btn.disabled = true;
+
+  const payload = {
+    name: familyName,
+    kid1,
+    kid2,
+    pwd_dad: pwdDad,
+    pwd_mom: pwdMom,
+    gender_k1: editKid1Gender,
+    gender_k2: editKid2Gender,
+    color_k1: editKid1Color,
+    color_k2: editKid2Color
+  };
+
+  const { error } = await sb.from('families').update(payload).eq('id', family.id);
+  btn.disabled = false;
+  if (error) return (err.textContent = '儲存失敗：' + (error.message || '未知錯誤'));
+
+  family = { ...family, ...payload };
+  kid1Color = family.color_k1;
+  kid2Color = family.color_k2;
+  kid1Gender = family.gender_k1;
+  kid2Gender = family.gender_k2;
+  applyThemes();
+  applyNames();
+  fillSettingsForm();
+  toast('家庭設定已更新');
 };
 
 /* ── LOAD DATA ── */
