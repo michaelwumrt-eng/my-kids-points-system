@@ -1,130 +1,133 @@
-# ⭐ 寶貝集點系統
+# ⭐ 寶貝集點系統 — 部署說明
 
-一個專為家長設計的小孩集點管理工具，支援雙親登入、即時雲端同步、Face ID 快速登入。
-
-> 由 [巴哥來了](https://hcbtw.com) 開源分享 ❤️
-
----
-
-## ✨ 功能特色
-
-- 👨👩 爸爸/媽媽各自密碼登入
-- 📱 支援 iPhone Face ID / Android 指紋快速登入
-- ☁️ Firebase 雲端即時同步，兩支手機同步點數
-- 📋 加減點紀錄，附備注與操作者（爸爸/媽媽）
-- 🔍 依孩子、加點/扣點篩選紀錄
-- ⭐ 每 10 點自動累積星星
-- 🆓 完全免費，純前端單一 HTML 檔案
+> 完成後你會有一個免費的網址，任何裝置打開都能用，資料雲端同步。
+> 朋友用同一個網址，自己建立帳號，資料完全獨立。
 
 ---
 
-## 🚀 快速開始
+## 步驟一：建立 Supabase 資料庫（免費，約 5 分鐘）
 
-### 第一步：建立 Firebase 專案
+### 1-1 建立帳號與專案
+1. 前往 [supabase.com](https://supabase.com)，用 Google 或 GitHub 登入
+2. 點「New Project」
+3. 填入專案名稱（例如 `kids-points`），設定資料庫密碼，選擇區域（建議選 **Southeast Asia - Singapore**）
+4. 等待約 1 分鐘建立完成
 
-1. 前往 [Firebase Console](https://console.firebase.google.com)，用 Google 帳號登入
-2. 點「**新增專案**」→ 取名（例如 `kids-points`）→ 建立
-3. 左側選單點「**Realtime Database**」→「建立資料庫」
-4. 地區選 **asia-southeast1（Singapore）** → 選「**以測試模式啟動**」→ 啟用
-5. 左側點「**專案設定**（齒輪圖示）」→ 往下找「您的應用程式」→ 點「**</>**」
-6. 取名後點「**註冊應用程式**」→ 切換到「**CDN**」模式
-7. 複製 `firebaseConfig` 裡的以下資訊備用：
-   - `apiKey`
-   - `databaseURL`
-   - `projectId`
-   - `appId`
+### 1-2 建立資料表
+進入你的專案後，點左側 **SQL Editor**，貼上以下 SQL 並按「Run」：
 
-### 第二步：設定資料庫規則
+```sql
+-- 家庭帳號表
+create table families (
+  id text primary key,
+  name text not null,
+  kid1 text not null,
+  kid2 text not null,
+  pwd_dad text not null,
+  pwd_mom text not null,
+  score_k1 integer default 0,
+  score_k2 integer default 0,
+  created_at timestamptz default now()
+);
 
-在 Firebase Console → Realtime Database → **規則** 分頁，貼上：
+-- 紀錄表
+create table records (
+  id bigserial primary key,
+  family_id text references families(id) on delete cascade,
+  kid text,
+  type text,
+  pts integer,
+  delta integer,
+  note text,
+  time text,
+  operator text,
+  ts bigint,
+  created_at timestamptz default now()
+);
 
-```json
-{
-  "rules": {
-    ".read": true,
-    ".write": true
-  }
-}
+-- 讓前端可以讀寫（anon key 存取）
+alter table families enable row level security;
+alter table records enable row level security;
+
+create policy "allow all families" on families for all using (true) with check (true);
+create policy "allow all records" on records for all using (true) with check (true);
 ```
 
-點「發布」。
-
-### 第三步：部署網站
-
-**方法一：Netlify（最快，免費）**
-
-1. 下載本 repo 的 `index.html`
-2. 前往 [app.netlify.com/drop](https://app.netlify.com/drop)
-3. 把 `index.html` 拖進去
-4. 得到網址，例如 `https://xxx.netlify.app`
-
-**方法二：Zeabur**
-
-1. 前往 [zeabur.com](https://zeabur.com)
-2. 新增專案 → 新增服務 → Static Site
-3. 上傳 `index.html`
-
-**方法三：自己的主機**
-
-直接把 `index.html` 丟到任何靜態空間即可。
-
-### 第四步：首次設定
-
-第一次開啟網址，會看到「**首次設定**」畫面：
-
-1. 填入 Firebase 的 `Database URL`、`API Key`、`Project ID`、`App ID`
-2. 填入兩個小孩的名字
-3. 設定爸爸和媽媽各自的密碼
-4. 點「**開始使用**」
-
-設定完成後，下次開啟會直接到登入頁面。
+### 1-3 取得 API 資訊
+1. 點左側 **Project Settings → API**
+2. 複製以下兩個值：
+   - **Project URL**（例如 `https://abcdefgh.supabase.co`）
+   - **anon public key**（以 `eyJ` 開頭的長字串）
 
 ---
 
-## 📱 加入手機桌面（像 App 一樣使用）
+## 步驟二：修改 index.html
 
-**iPhone：**
-Safari 開啟網址 → 下方分享按鈕 → 「**加入主畫面**」
+用任何文字編輯器打開 `index.html`，找到開頭的這兩行：
 
-**Android：**
-Chrome 開啟網址 → 右上角三點 → 「**新增至主畫面**」
+```javascript
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+```
 
----
+換成你剛複製的值：
 
-## 👁 啟用 Face ID / 指紋登入
+```javascript
+const SUPABASE_URL = 'https://你的專案.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJ開頭的那一串長字串';
+```
 
-1. 第一次用密碼登入後，系統會詢問是否啟用 Face ID
-2. 點確定，通過 Face ID 驗證
-3. 之後登入頁面會出現「使用 Face ID 登入」按鈕
-4. 爸爸媽媽各自在自己的手機設定，互不影響
-
-> 注意：Face ID 資訊僅存在你的裝置上，不會上傳任何地方
-
----
-
-## 🔧 常見問題
-
-**Q：兩支手機的點數不同步？**
-請確認 Firebase Realtime Database 的規則已設定為公開讀寫，且兩支手機開啟的是同一個網址。
-
-**Q：想改密碼怎麼辦？**
-登入後找到頁面底部「重新設定系統」，重新填入設定即可。
-
-**Q：Firebase 免費嗎？**
-是，Firebase Spark 方案（免費）對家用集點系統完全夠用，不會超過用量限制。
-
-**Q：資料安全嗎？**
-點數資料存在你自己的 Firebase 資料庫，只有知道你網址的人才能存取。密碼只存在裝置本機，不會上傳。
+儲存檔案。
 
 ---
 
-## 📄 授權
+## 步驟三：發布到 GitHub Pages（免費，約 3 分鐘）
 
-MIT License — 自由使用、修改、分享，保留出處即可。
+### 3-1 建立 GitHub 帳號與 Repository
+1. 前往 [github.com](https://github.com)，登入（沒有帳號就免費註冊）
+2. 點右上角「+」→「New repository」
+3. Repository name 填 `kids-points`（或任何名字）
+4. 選 **Public**（才能免費開 Pages）
+5. 點「Create repository」
+
+### 3-2 上傳檔案
+在新建立的 repo 頁面：
+1. 點「uploading an existing file」
+2. 把修改好的 `index.html` 拖進去
+3. 點「Commit changes」
+
+### 3-3 開啟 GitHub Pages
+1. 點上方的 **Settings** 分頁
+2. 左側選「Pages」
+3. Source 選 **Deploy from a branch**
+4. Branch 選 **main**，資料夾選 **/ (root)**
+5. 點「Save」
+
+等待約 1 分鐘後，頁面上會出現你的網址：
+```
+https://你的帳號.github.io/kids-points/
+```
 
 ---
 
-## 🙏 致謝
+## 完成！
 
-由 [巴哥來了](https://hcbtw.com) (@hcbtw) 製作並開源  
-如果對你有幫助，歡迎幫忙點個 ⭐ Star！
+- 把網址傳給太太，她可以直接登入
+- 把網址分享給朋友，他們第一次打開會進入「建立帳號」畫面，設定自己的家庭、小孩名字、密碼，資料完全獨立
+- 所有裝置（手機、平板、電腦）打開同一個網址都能同步
+
+---
+
+## 常見問題
+
+**Q：密碼忘記了怎麼辦？**  
+進入 Supabase → Table Editor → families，可以直接修改 pwd_dad / pwd_mom。
+
+**Q：可以支援 3 個小孩嗎？**  
+目前版本固定兩個小孩。需要改的話可以修改 HTML 的欄位與資料表。
+
+**Q：朋友的資料和我的資料會混在一起嗎？**  
+不會。每個家庭有獨立的 `id`，資料完全隔開。
+
+**Q：Supabase 免費版有限制嗎？**  
+免費版每個月有 50,000 行讀取次數，對家庭使用完全夠用。超過才需要付費。
