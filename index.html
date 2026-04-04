@@ -688,7 +688,6 @@ body {
     <div class="err" id="setup-err"></div>
   </div>
   <div style="margin-top:14px; font-size:0.78rem; color:var(--muted); text-align:center; max-width:360px; line-height:1.7;">
-    已有帳號？<a href="#" onclick="showLogin()" style="color:var(--sky-deep); font-weight:700;">點此登入</a><br>
     點數資料儲存在雲端，任何裝置都能同步。
   </div>
   <div class="card join-card">
@@ -892,8 +891,8 @@ body {
    填入你的 Supabase URL 和 anon key
    取得方式見「部署說明.md」
 ════════════════════════════════════════════════ */
-const SUPABASE_URL     = 'https://crcafciifnicheleuzlp.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNyY2FmY2lpZm5pY2hlbGV1emxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDUzMDcsImV4cCI6MjA5MDgyMTMwN30.BrvFTjt_FyJfPS8XNCxoI8xBqN6qExnLDYHkNTXWqBU';
+const SUPABASE_URL     = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 
 /* ── 5 種顏色主題定義 ── */
 const THEMES = {
@@ -905,8 +904,8 @@ const THEMES = {
 };
 
 const GENDER_ICONS = {
-  boy: '👦',
-  girl: '👧'
+  k1: { boy: '👦🏻', girl: '🧒🏻' },
+  k2: { boy: '👶🏻', girl: '👧🏻' }
 };
 
 /* ── STATE ── */
@@ -997,8 +996,9 @@ async function fetchFamily(id) {
   return data || null;
 }
 
-function getKidIcon(gender) {
-  return GENDER_ICONS[gender] || GENDER_ICONS.boy;
+function getKidIcon(kid, gender) {
+  const kidIcons = GENDER_ICONS[kid] || GENDER_ICONS.k1;
+  return kidIcons[gender] || kidIcons.boy;
 }
 
 function syncChoiceButtons(prefix, value) {
@@ -1074,8 +1074,8 @@ function applyKidBtnTheme(elId, theme) {
 function applyNames() {
   if (!family) return;
   const { kid1, kid2, name } = family;
-  const icon1 = getKidIcon(family.gender_k1 || 'boy');
-  const icon2 = getKidIcon(family.gender_k2 || 'girl');
+  const icon1 = getKidIcon('k1', family.gender_k1 || 'boy');
+  const icon2 = getKidIcon('k2', family.gender_k2 || 'girl');
   document.getElementById('sc-k1-name').textContent = kid1;
   document.getElementById('sc-k2-name').textContent = kid2;
   document.getElementById('btn-k1-name').textContent = kid1;
