@@ -6,6 +6,8 @@ create table families (
   kid2 text not null,
   pwd_dad text not null,
   pwd_mom text not null,
+  gender_k1 text default 'boy',
+  gender_k2 text default 'girl',
   color_k1 text default 'rose',
   color_k2 text default 'purple',
   score_k1 integer default 0,
@@ -37,5 +39,7 @@ create policy "allow all records"  on records  for all using (true) with check (
 
 
 -- 如果你曾用舊版 README 建過 families，補上顏色欄位
+alter table families add column if not exists gender_k1 text default 'boy';
+alter table families add column if not exists gender_k2 text default 'girl';
 alter table families add column if not exists color_k1 text default 'rose';
 alter table families add column if not exists color_k2 text default 'purple';

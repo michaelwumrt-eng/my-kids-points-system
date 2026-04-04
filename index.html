@@ -197,6 +197,29 @@ body {
   margin-bottom: 5px;
   font-weight: 700;
 }
+.choice-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.choice-btn {
+  flex: 1;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: #F8FCFF;
+  color: var(--muted);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.choice-btn.active {
+  border-color: var(--sky-dark);
+  background: var(--sky);
+  color: var(--sky-deep);
+}
 
 /* ── BUTTONS ── */
 .btn-primary {
@@ -316,6 +339,29 @@ body {
   margin-bottom: 2px;
 }
 .main-sub { text-align: center; color: var(--muted); font-size: 0.81rem; margin-bottom: 14px; }
+.family-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.family-code-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--border);
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: var(--sky-deep);
+}
+.family-code-help {
+  width: 100%;
+  font-size: 0.73rem;
+  color: var(--muted);
+}
 
 /* ── SYNC BAR ── */
 .sync-bar {
@@ -564,6 +610,13 @@ body {
       <input id="s-kid1" placeholder="例如：小明" maxlength="10">
     </div>
     <div class="field">
+      <div class="cp-label">小孩一的圖示</div>
+      <div class="choice-row">
+        <button class="choice-btn active" id="gender-k1-boy" onclick="pickGender(1,'boy',this)">👦 男孩</button>
+        <button class="choice-btn" id="gender-k1-girl" onclick="pickGender(1,'girl',this)">👧 女孩</button>
+      </div>
+    </div>
+    <div class="field">
       <div class="cp-label">小孩一的專屬顏色</div>
       <div class="color-pick-row" id="cp1">
         <div class="cp-swatch selected" data-theme="rose"   style="background:#FB7185" onclick="pickColor(1,'rose',this)"   title="玫瑰粉"></div>
@@ -578,6 +631,13 @@ body {
     <div class="field">
       <label>👧 小孩二名字</label>
       <input id="s-kid2" placeholder="例如：小美" maxlength="10">
+    </div>
+    <div class="field">
+      <div class="cp-label">小孩二的圖示</div>
+      <div class="choice-row">
+        <button class="choice-btn" id="gender-k2-boy" onclick="pickGender(2,'boy',this)">👦 男孩</button>
+        <button class="choice-btn active" id="gender-k2-girl" onclick="pickGender(2,'girl',this)">👧 女孩</button>
+      </div>
     </div>
     <div class="field">
       <div class="cp-label">小孩二的專屬顏色</div>
@@ -631,6 +691,12 @@ body {
     </div>
     <button class="btn-primary" onclick="doLogin()">登入 →</button>
     <div class="err" id="login-err"></div>
+    <div class="divider">加入已建立的家庭</div>
+    <div class="field">
+      <label>家庭代碼</label>
+      <input id="join-family-id" placeholder="輸入家庭代碼，例如 family_...">
+    </div>
+    <button class="btn-outline" onclick="joinFamily()">載入家庭帳號</button>
     <button class="btn-outline" onclick="switchFamily()">切換家庭 / 重新設定</button>
   </div>
 </div>
@@ -644,6 +710,11 @@ body {
   <div class="main-inner">
     <div class="main-title">☀️ <span id="app-title-main">寶貝集點系統</span></div>
     <div class="main-sub">記錄每一個值得被看見的好表現 🌈</div>
+    <div class="family-code-bar">
+      <div class="family-code-chip">家庭代碼：<span id="family-code-text">-</span></div>
+      <button class="btn-outline" style="width:auto; margin-top:0; padding:6px 12px;" onclick="copyFamilyCode()">複製代碼</button>
+      <div class="family-code-help">把這個代碼傳給媽媽，她在同一個網址輸入後，就能登入同一個家庭。</div>
+    </div>
     <div class="sync-bar wait" id="sync-bar">⏳ 連線中...</div>
 
     <!-- 分數卡 -->
@@ -668,8 +739,8 @@ body {
     <div class="panel">
       <div class="panel-title">✏️ 加減點數</div>
       <div class="kid-row">
-        <button class="kid-btn active" id="btn-k1" onclick="selKid('k1')">👦 <span id="btn-k1-name">小孩一</span></button>
-        <button class="kid-btn"        id="btn-k2" onclick="selKid('k2')">👧 <span id="btn-k2-name">小孩二</span></button>
+        <button class="kid-btn active" id="btn-k1" onclick="selKid('k1')"><span id="btn-k1-icon">👦</span> <span id="btn-k1-name">小孩一</span></button>
+        <button class="kid-btn"        id="btn-k2" onclick="selKid('k2')"><span id="btn-k2-icon">👧</span> <span id="btn-k2-name">小孩二</span></button>
       </div>
       <div class="type-row">
         <button class="type-btn plus  active" id="btn-plus"  onclick="selType('plus')">👍 加點</button>
@@ -692,8 +763,8 @@ body {
       </div>
       <div class="filter-row">
         <button class="chip active" id="chip-all"   onclick="setFilter('all')">全部</button>
-        <button class="chip ck1"    id="chip-k1"    onclick="setFilter('k1')">👦 <span class="kid1-lbl">小孩一</span></button>
-        <button class="chip ck2"    id="chip-k2"    onclick="setFilter('k2')">👧 <span class="kid2-lbl">小孩二</span></button>
+        <button class="chip ck1"    id="chip-k1"    onclick="setFilter('k1')"><span id="chip-k1-icon">👦</span> <span class="kid1-lbl">小孩一</span></button>
+        <button class="chip ck2"    id="chip-k2"    onclick="setFilter('k2')"><span id="chip-k2-icon">👧</span> <span class="kid2-lbl">小孩二</span></button>
         <button class="chip"        id="chip-plus"  onclick="setFilter('plus')">👍 加點</button>
         <button class="chip"        id="chip-minus" onclick="setFilter('minus')">👎 扣點</button>
       </div>
@@ -722,9 +793,9 @@ const THEMES = {
   amber:  { color:'#B45309', light:'#FFFBEB', mid:'#FDE68A', dark:'#92400E' },
 };
 
-/* emoji per theme for a little extra fun */
-const THEME_EMOJI = {
-  rose:'🌸', sky:'💙', purple:'💜', green:'🍀', amber:'🌟'
+const GENDER_ICONS = {
+  boy: '👦',
+  girl: '👧'
 };
 
 /* ── STATE ── */
@@ -739,6 +810,8 @@ let scores = { k1: 0, k2: 0 };
 let pollInterval = null;
 let kid1Color = 'rose';
 let kid2Color = 'purple';
+let kid1Gender = 'boy';
+let kid2Gender = 'girl';
 
 const LOCAL_KEY = 'kidspoints_family_id';
 
@@ -751,6 +824,13 @@ window.pickColor = function(kid, theme, el) {
   else kid2Color = theme;
 };
 
+window.pickGender = function(kid, gender, el) {
+  document.querySelectorAll(`[id^="gender-k${kid}-"]`).forEach(btn => btn.classList.remove('active'));
+  el.classList.add('active');
+  if (kid === 1) kid1Gender = gender;
+  else kid2Gender = gender;
+};
+
 /* ── INIT ── */
 window.addEventListener('load', async () => {
   try {
@@ -761,7 +841,7 @@ window.addEventListener('load', async () => {
   }
   const savedId = localStorage.getItem(LOCAL_KEY);
   if (savedId) {
-    const { data } = await sb.from('families').select('*').eq('id', savedId).single();
+    const data = await fetchFamily(savedId);
     if (data) {
       family = data;
       applyThemes();
@@ -778,6 +858,18 @@ function hide(id) { document.getElementById(id).classList.add('hidden'); }
 
 function showSetup() { showScreen('screen-setup'); }
 function showLogin() { showScreen('screen-login'); }
+
+async function fetchFamily(id) {
+  const familyId = (id || '').trim();
+  if (!familyId) return null;
+  const { data, error } = await sb.from('families').select('*').eq('id', familyId).maybeSingle();
+  if (error) return null;
+  return data || null;
+}
+
+function getKidIcon(gender) {
+  return GENDER_ICONS[gender] || GENDER_ICONS.boy;
+}
 
 function showScreen(id) {
   ['screen-setup','screen-login','screen-app'].forEach(s => {
@@ -840,6 +932,8 @@ function applyKidBtnTheme(elId, theme) {
 function applyNames() {
   if (!family) return;
   const { kid1, kid2, name } = family;
+  const icon1 = getKidIcon(family.gender_k1 || 'boy');
+  const icon2 = getKidIcon(family.gender_k2 || 'girl');
   document.getElementById('sc-k1-name').textContent = kid1;
   document.getElementById('sc-k2-name').textContent = kid2;
   document.getElementById('btn-k1-name').textContent = kid1;
@@ -848,12 +942,16 @@ function applyNames() {
   document.querySelectorAll('.kid2-lbl').forEach(el => el.textContent = kid2);
   document.getElementById('login-title').textContent = name + ' 集點系統';
   document.getElementById('app-title-main').textContent = name + ' 集點';
+  document.getElementById('family-code-text').textContent = family.id || '-';
 
-  // Emoji by theme
   const e1 = document.getElementById('sc-k1-emoji');
   const e2 = document.getElementById('sc-k2-emoji');
-  if (e1) e1.textContent = THEME_EMOJI[family.color_k1 || 'rose'] || '👦';
-  if (e2) e2.textContent = THEME_EMOJI[family.color_k2 || 'purple'] || '👧';
+  if (e1) e1.textContent = icon1;
+  if (e2) e2.textContent = icon2;
+  document.getElementById('btn-k1-icon').textContent = icon1;
+  document.getElementById('btn-k2-icon').textContent = icon2;
+  document.getElementById('chip-k1-icon').textContent = icon1;
+  document.getElementById('chip-k2-icon').textContent = icon2;
 }
 
 /* ── SETUP ── */
@@ -873,13 +971,14 @@ window.doSetup = async function() {
   const { error } = await sb.from('families').insert({
     id, name: familyName, kid1, kid2,
     pwd_dad: pwdDad, pwd_mom: pwdMom,
+    gender_k1: kid1Gender, gender_k2: kid2Gender,
     color_k1: kid1Color, color_k2: kid2Color,
     score_k1: 0, score_k2: 0
   });
 if (error) {
   const msg = error.message || '未知錯誤';
-  if (msg.includes("color_k1") || msg.includes("color_k2")) {
-    err.textContent = '建立失敗：Supabase 的 families 資料表缺少 color_k1 / color_k2 欄位，請回到 SQL Editor 執行 README 裡的補救 SQL。';
+  if (msg.includes("color_k1") || msg.includes("color_k2") || msg.includes("gender_k1") || msg.includes("gender_k2")) {
+    err.textContent = '建立失敗：Supabase 的 families 資料表欄位還沒補齊，請回到 SQL Editor 執行 README 裡的補救 SQL。';
     return;
   }
   return (err.textContent = '建立失敗：' + msg);
@@ -887,6 +986,7 @@ if (error) {
 
   localStorage.setItem(LOCAL_KEY, id);
   family = { id, name: familyName, kid1, kid2, pwd_dad: pwdDad, pwd_mom: pwdMom,
+             gender_k1: kid1Gender, gender_k2: kid2Gender,
              color_k1: kid1Color, color_k2: kid2Color, score_k1: 0, score_k2: 0 };
   applyThemes(); applyNames();
   showScreen('screen-login');
@@ -908,6 +1008,10 @@ window.toggleEye = function() {
 };
 
 window.doLogin = function() {
+  if (!family) {
+    document.getElementById('login-err').textContent = '請先載入家庭帳號，或先建立新的家庭';
+    return;
+  }
   const pin = document.getElementById('pin-input').value.trim();
   const expected = currentRole === 'dad' ? family.pwd_dad : family.pwd_mom;
   if (pin === expected) loginSuccess(currentRole);
@@ -932,6 +1036,35 @@ window.doLogout = function() {
   if (pollInterval) clearInterval(pollInterval);
   showScreen('screen-login');
   document.getElementById('pin-input').value = '';
+};
+
+window.joinFamily = async function() {
+  const input = document.getElementById('join-family-id');
+  const err = document.getElementById('login-err');
+  const familyId = input.value.trim();
+  if (!familyId) return (err.textContent = '請先輸入家庭代碼');
+  err.textContent = '';
+
+  const data = await fetchFamily(familyId);
+  if (!data) return (err.textContent = '找不到這個家庭代碼，請確認後再試一次');
+
+  family = data;
+  localStorage.setItem(LOCAL_KEY, familyId);
+  applyThemes();
+  applyNames();
+  input.value = '';
+  document.getElementById('pin-input').value = '';
+  toast('家庭帳號已載入，請選擇爸爸或媽媽後登入');
+};
+
+window.copyFamilyCode = async function() {
+  if (!family?.id) return;
+  try {
+    await navigator.clipboard.writeText(family.id);
+    toast('家庭代碼已複製');
+  } catch (e) {
+    toast('複製失敗，請手動複製家庭代碼');
+  }
 };
 
 window.switchFamily = function() {

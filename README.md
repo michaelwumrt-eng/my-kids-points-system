@@ -25,6 +25,8 @@ create table families (
   kid2 text not null,
   pwd_dad text not null,
   pwd_mom text not null,
+  gender_k1 text default 'boy',
+  gender_k2 text default 'girl',
   color_k1 text default 'rose',
   color_k2 text default 'purple',
   score_k1 integer default 0,
@@ -58,6 +60,8 @@ create policy "allow all records" on records for all using (true) with check (tr
 如果你前面已經照舊版說明建立過資料表，請再到 **SQL Editor** 執行這段補救 SQL：
 
 ```sql
+alter table families add column if not exists gender_k1 text default 'boy';
+alter table families add column if not exists gender_k2 text default 'girl';
 alter table families add column if not exists color_k1 text default 'rose';
 alter table families add column if not exists color_k2 text default 'purple';
 ```
@@ -124,6 +128,13 @@ https://你的帳號.github.io/kids-points/
 - 把網址傳給太太，她可以直接登入
 - 把網址分享給朋友，他們第一次打開會進入「建立帳號」畫面，設定自己的家庭、小孩名字、密碼，資料完全獨立
 - 所有裝置（手機、平板、電腦）打開同一個網址都能同步
+
+### 和家人一起使用
+
+1. 其中一位家長先建立家庭帳號
+2. 進入主頁後，複製畫面上的「家庭代碼」
+3. 把家庭代碼傳給另一位家長
+4. 另一位家長打開同一個 GitHub Pages 網址，在登入頁輸入家庭代碼後，再輸入自己的密碼登入
 
 ---
 
