@@ -3,668 +3,1078 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>寶貝集點系統</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>☀️ 寶貝集點系統</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --shawn: #FF6B6B; --shawn-light: #FFE8E8; --shawn-dark: #D94F4F;
-    --ray: #4ECDC4;   --ray-light: #E0FAF8;   --ray-dark: #38A39C;
-    --bg: #FFF9F0; --card-bg: #fff; --text: #2D2D2D; --sub: #888;
-    --shadow: 0 8px 32px rgba(0,0,0,.10);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Nunito', sans-serif; background: var(--bg); min-height: 100vh; color: var(--text); }
+/* ══ 晴空主題色系 ══ */
+:root {
+  --sky: #E0F2FE;
+  --sky-mid: #BAE6FD;
+  --sky-dark: #38BDF8;
+  --sky-deep: #0369A1;
 
-  /* ══ SETUP SCREEN ══ */
-  #setup-screen {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 100vh; padding: 32px 20px;
-  }
-  .setup-card {
-    background: var(--card-bg); border-radius: 28px; padding: 28px 24px;
-    width: 100%; max-width: 420px; box-shadow: var(--shadow);
-  }
-  .setup-title {
-    font-family: 'Baloo 2', cursive; font-size: 1.4rem; font-weight: 800;
-    background: linear-gradient(135deg, var(--shawn), var(--ray));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    margin-bottom: 4px;
-  }
-  .setup-sub { color: var(--sub); font-size: 0.82rem; margin-bottom: 24px; line-height: 1.6; }
-  .setup-label { font-size: 0.8rem; font-weight: 700; color: var(--sub); margin-bottom: 6px; display: block; }
-  .setup-input {
-    width: 100%; padding: 11px 14px; border-radius: 12px; border: 2px solid #eee;
-    font-family: 'Nunito', sans-serif; font-size: 0.9rem; color: var(--text);
-    background: #fafafa; outline: none; margin-bottom: 12px; transition: border .2s;
-  }
-  .setup-input:focus { border-color: var(--ray); background: #fff; }
-  .setup-row { display: flex; gap: 10px; }
-  .setup-row .setup-input { flex: 1; }
-  .setup-btn {
-    width: 100%; padding: 13px; border-radius: 14px; border: none;
-    font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 800;
-    cursor: pointer; color: #fff; margin-top: 4px;
-    background: linear-gradient(135deg, var(--shawn), var(--ray));
-    box-shadow: 0 4px 14px rgba(78,205,196,.3); transition: all .2s;
-  }
-  .setup-btn:hover { transform: translateY(-2px); }
-  .setup-err { color: #C62828; font-size: 0.82rem; font-weight: 700; margin-top: 8px; min-height: 1.2em; }
-  .setup-divider { border: none; border-top: 1px solid #eee; margin: 16px 0; }
-  .setup-note { font-size: 0.78rem; color: #bbb; text-align: center; line-height: 1.6; }
-  .setup-note a { color: var(--ray-dark); text-decoration: none; }
+  --bg: #F0F9FF;
+  --card: #FFFFFF;
+  --text: #1E3A5F;
+  --muted: #6E9BBF;
+  --border: #DAEEFF;
 
-  /* ══ LOGIN SCREEN ══ */
-  #login-screen {
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 100vh; padding: 32px 20px;
-  }
-  .login-logo { font-size: 3rem; margin-bottom: 8px; }
-  .login-title {
-    font-family: 'Baloo 2', cursive; font-size: 1.8rem; font-weight: 800;
-    background: linear-gradient(135deg, var(--shawn), var(--ray));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    margin-bottom: 4px;
-  }
-  .login-sub { color: var(--sub); font-size: 0.85rem; margin-bottom: 36px; }
-  .login-card {
-    background: var(--card-bg); border-radius: 28px; padding: 28px 24px;
-    width: 100%; max-width: 360px; box-shadow: var(--shadow);
-  }
-  .role-select { display: flex; gap: 10px; margin-bottom: 20px; }
-  .role-btn {
-    flex: 1; padding: 12px; border-radius: 14px; border: 3px solid #eee;
-    font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 800;
-    cursor: pointer; background: #f5f5f5; color: var(--sub); transition: all .2s;
-  }
-  .role-btn.active { border-color: var(--ray); background: var(--ray-light); color: var(--ray-dark); }
-  .login-label { font-size: 0.8rem; font-weight: 700; color: var(--sub); margin-bottom: 6px; display: block; }
-  .pin-wrap { position: relative; margin-bottom: 16px; }
-  .pin-input {
-    width: 100%; padding: 14px 44px 14px 14px; border-radius: 14px; border: 2px solid #eee;
-    font-family: 'Nunito', sans-serif; font-size: 1.2rem; font-weight: 800;
-    color: var(--text); background: #fafafa; outline: none; transition: border .2s;
-    letter-spacing: .2em;
-  }
-  .pin-input:focus { border-color: var(--ray); background: #fff; }
-  .eye-btn {
-    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-    background: none; border: none; cursor: pointer; font-size: 1.1rem; color: var(--sub);
-  }
-  .login-btn {
-    width: 100%; padding: 14px; border-radius: 14px; border: none;
-    font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800;
-    cursor: pointer; color: #fff; margin-bottom: 12px;
-    background: linear-gradient(135deg, var(--shawn), var(--ray));
-    box-shadow: 0 4px 14px rgba(78,205,196,.3); transition: all .2s;
-  }
-  .login-btn:hover { transform: translateY(-2px); }
-  .faceid-btn {
-    width: 100%; padding: 12px; border-radius: 14px; border: 2px solid #eee;
-    font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 800;
-    cursor: pointer; background: #fff; color: var(--sub); transition: all .2s;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-  }
-  .faceid-btn:hover { border-color: var(--ray); color: var(--ray-dark); }
-  .faceid-btn.hidden { display: none; }
-  .login-err { color: #C62828; font-size: 0.82rem; font-weight: 700; text-align: center; margin-top: 10px; min-height: 1.2em; }
-  .reset-link { text-align: center; margin-top: 16px; font-size: 0.78rem; color: #ccc; }
-  .reset-link a { color: #bbb; cursor: pointer; text-decoration: underline; }
+  --plus-bg: #DCFCE7; --plus-text: #166534; --plus-border: #86EFAC;
+  --minus-bg: #FEE2E2; --minus-text: #991B1B; --minus-border: #FCA5A5;
 
-  /* ══ MAIN APP ══ */
-  #app-screen { display: none; padding: 24px 16px 80px; }
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    max-width: 600px; margin: 0 auto 20px;
-  }
-  .topbar-user { font-weight: 800; font-size: 0.9rem; color: var(--sub); }
-  .logout-btn {
-    padding: 6px 14px; border-radius: 20px; border: 2px solid #eee;
-    font-family: 'Nunito', sans-serif; font-size: 0.8rem; font-weight: 700;
-    cursor: pointer; background: #fff; color: var(--sub); transition: all .2s;
-  }
-  .logout-btn:hover { border-color: #F44336; color: #F44336; }
-  h1.site-title {
-    font-family: 'Baloo 2', cursive; text-align: center; font-size: 2rem; font-weight: 800; margin-bottom: 6px;
-    background: linear-gradient(135deg, var(--shawn), var(--ray));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-  }
-  .subtitle { text-align: center; color: var(--sub); font-size: 0.85rem; margin-bottom: 20px; }
-  #sync-status {
-    text-align: center; font-size: 0.78rem; font-weight: 700; margin-bottom: 18px;
-    padding: 6px 14px; border-radius: 20px; display: inline-block;
-    left: 50%; position: relative; transform: translateX(-50%);
-  }
-  #sync-status.connecting { background: #FFF3CD; color: #856404; }
-  #sync-status.connected  { background: #D1FAE5; color: #065F46; }
-  #sync-status.error      { background: #FFE8E8; color: #C62828; }
-  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 600px; margin: 0 auto 32px; }
-  .card { border-radius: 24px; padding: 22px 18px 18px; background: var(--card-bg); box-shadow: var(--shadow); text-align: center; transition: transform .2s; }
-  .card:hover { transform: translateY(-3px); }
-  .card.shawn { border-top: 6px solid var(--shawn); }
-  .card.ray   { border-top: 6px solid var(--ray); }
-  .card .avatar { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 10px; }
-  .shawn .avatar { background: var(--shawn-light); }
-  .ray   .avatar { background: var(--ray-light); }
-  .card .name { font-family: 'Baloo 2', cursive; font-size: 1.3rem; font-weight: 800; margin-bottom: 4px; }
-  .shawn .name { color: var(--shawn-dark); }
-  .ray   .name { color: var(--ray-dark); }
-  .card .score { font-size: 3rem; font-weight: 900; line-height: 1; margin: 6px 0; }
-  .shawn .score { color: var(--shawn); }
-  .ray   .score { color: var(--ray); }
-  .card .label { font-size: 0.75rem; color: var(--sub); font-weight: 700; letter-spacing:.05em; text-transform: uppercase; }
-  .stars { margin-top: 10px; font-size: 1.1rem; min-height: 1.4rem; }
-  .panel { background: var(--card-bg); border-radius: 24px; padding: 24px 20px; max-width: 600px; margin: 0 auto 28px; box-shadow: var(--shadow); }
-  .panel h2 { font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800; margin-bottom: 16px; }
-  .toggle-row { display: flex; gap: 10px; margin-bottom: 16px; }
-  .toggle-btn { flex: 1; padding: 10px; border: 3px solid transparent; border-radius: 14px; font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 800; cursor: pointer; background: #f5f5f5; color: var(--sub); transition: all .2s; }
-  .toggle-btn.active.shawn-btn { border-color: var(--shawn); background: var(--shawn-light); color: var(--shawn-dark); }
-  .toggle-btn.active.ray-btn   { border-color: var(--ray);   background: var(--ray-light);   color: var(--ray-dark); }
-  .row { display: flex; gap: 10px; margin-bottom: 12px; }
-  .type-btn { flex: 1; padding: 10px; border-radius: 14px; border: 3px solid #eee; font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 800; cursor: pointer; background: #fff; transition: all .2s; }
-  .type-btn.plus.active  { background: #E8F9E8; border-color: #4CAF50; color: #2E7D32; }
-  .type-btn.minus.active { background: #FFE8E8; border-color: #F44336; color: #C62828; }
-  input[type=number], textarea { width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid #eee; font-family: 'Nunito', sans-serif; font-size: 1rem; color: var(--text); background: #fafafa; transition: border .2s; outline: none; margin-bottom: 12px; }
-  input[type=number]:focus, textarea:focus { border-color: var(--ray); background: #fff; }
-  textarea { resize: vertical; min-height: 70px; }
-  .submit-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800; cursor: pointer; color: #fff; background: linear-gradient(135deg, var(--shawn), var(--ray)); box-shadow: 0 4px 14px rgba(78,205,196,.3); transition: all .2s; }
-  .submit-btn:hover { transform: translateY(-2px); }
-  .submit-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-  .history-panel { background: var(--card-bg); border-radius: 24px; padding: 20px; max-width: 600px; margin: 0 auto; box-shadow: var(--shadow); }
-  .history-panel h2 { font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
-  .clear-btn { font-size: 0.75rem; font-family: 'Nunito', sans-serif; font-weight: 700; color: #ccc; background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
-  .clear-btn:hover { color: #F44336; }
-  .filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-  .filter-chip { padding: 5px 12px; border-radius: 20px; border: 2px solid #eee; font-size: 0.8rem; font-weight: 700; cursor: pointer; background: #fff; color: var(--sub); }
-  .filter-chip.active            { border-color: #555; color: #333; background: #f0f0f0; }
-  .filter-chip.shawn-chip.active { border-color: var(--shawn); color: var(--shawn-dark); background: var(--shawn-light); }
-  .filter-chip.ray-chip.active   { border-color: var(--ray);   color: var(--ray-dark);   background: var(--ray-light); }
-  .history-list { display: flex; flex-direction: column; gap: 10px; }
-  .history-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #fafafa; border-left: 5px solid transparent; animation: slideIn .3s ease; }
-  @keyframes slideIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
-  .history-item.shawn-item { border-left-color: var(--shawn); }
-  .history-item.ray-item   { border-left-color: var(--ray); }
-  .hi-badge { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
-  .hi-body { flex: 1; min-width: 0; }
-  .hi-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
-  .hi-name { font-weight: 800; font-size: 0.9rem; }
-  .shawn-item .hi-name { color: var(--shawn-dark); }
-  .ray-item   .hi-name { color: var(--ray-dark); }
-  .hi-pts { font-weight: 900; font-size: 0.95rem; padding: 2px 8px; border-radius: 20px; }
-  .plus-pts  { background: #E8F9E8; color: #2E7D32; }
-  .minus-pts { background: #FFE8E8; color: #C62828; }
-  .hi-note { font-size: 0.83rem; color: var(--sub); margin-top: 2px; word-break: break-word; }
-  .hi-time { font-size: 0.75rem; color: #ccc; font-weight: 600; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
-  .empty-state { text-align: center; color: #ccc; font-size: 0.95rem; padding: 30px 0; }
-  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #2D2D2D; color: #fff; padding: 12px 24px; border-radius: 30px; font-weight: 700; font-size: 0.95rem; box-shadow: 0 8px 24px rgba(0,0,0,.2); transition: transform .3s cubic-bezier(.34,1.56,.64,1); z-index: 999; white-space: nowrap; }
-  #toast.show { transform: translateX(-50%) translateY(0); }
-  @media (max-width: 420px) { .cards { gap: 10px; } .card .score { font-size: 2.4rem; } }
+  --shadow: 0 4px 20px rgba(56,189,248,0.10);
+  --shadow-lg: 0 8px 36px rgba(56,189,248,0.16);
+  --r: 20px;
+}
+
+/* 5 種小孩主題色 */
+.kid-theme-rose   { --kt: #BE123C; --ktl: #FFF1F5; --ktm: #FECDD3; --ktd: #9F1239; }
+.kid-theme-sky    { --kt: #0369A1; --ktl: #EFF6FF; --ktm: #BAE6FD; --ktd: #075985; }
+.kid-theme-purple { --kt: #6D28D9; --ktl: #F5F3FF; --ktm: #DDD6FE; --ktd: #5B21B6; }
+.kid-theme-green  { --kt: #15803D; --ktl: #F0FDF4; --ktm: #BBF7D0; --ktd: #166534; }
+.kid-theme-amber  { --kt: #B45309; --ktl: #FFFBEB; --ktm: #FDE68A; --ktd: #92400E; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* clouds decoration */
+.clouds-deco {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 120px;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.cloud {
+  position: absolute;
+  background: rgba(255,255,255,0.55);
+  border-radius: 999px;
+  animation: floatCloud linear infinite;
+}
+.cloud::before, .cloud::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+.cloud-a { width: 80px; height: 28px; top: 18px; animation-duration: 28s; animation-delay: -4s; }
+.cloud-a::before { width: 40px; height: 40px; top: -20px; left: 12px; }
+.cloud-a::after  { width: 28px; height: 28px; top: -12px; left: 36px; }
+.cloud-b { width: 60px; height: 22px; top: 48px; animation-duration: 36s; animation-delay: -14s; opacity: 0.7; }
+.cloud-b::before { width: 32px; height: 32px; top: -16px; left: 10px; }
+.cloud-b::after  { width: 22px; height: 22px; top: -10px; left: 28px; }
+.cloud-c { width: 50px; height: 18px; top: 28px; animation-duration: 44s; animation-delay: -22s; opacity: 0.5; }
+.cloud-c::before { width: 26px; height: 26px; top: -13px; left: 8px; }
+.cloud-c::after  { width: 18px; height: 18px; top: -8px; left: 24px; }
+@keyframes floatCloud {
+  from { transform: translateX(-120px); }
+  to   { transform: translateX(calc(100vw + 120px)); }
+}
+
+/* ── SCREENS ── */
+.screen {
+  display: none;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 24px 16px;
+  position: relative;
+  z-index: 1;
+}
+.screen.active { display: flex; }
+
+#screen-app {
+  display: none;
+  flex-direction: column;
+  min-height: 100vh;
+  align-items: unset;
+  justify-content: unset;
+  position: relative;
+  z-index: 1;
+}
+#screen-app.active { display: flex; }
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-lg);
+  padding: 28px 24px;
+  width: 100%;
+  max-width: 400px;
+}
+
+/* ── LOGO / TITLE ── */
+.logo { font-size: 2.8rem; text-align: center; margin-bottom: 6px; }
+.app-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.75rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--sky-deep);
+  margin-bottom: 3px;
+}
+.app-sub {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.83rem;
+  margin-bottom: 26px;
+}
+.section-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--sky-deep);
+  margin-bottom: 3px;
+}
+.section-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 20px;
+  line-height: 1.65;
+}
+
+/* ── FORM ── */
+.field { margin-bottom: 13px; }
+.field label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.field input, .field textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.93rem;
+  color: var(--text);
+  background: #F8FCFF;
+  outline: none;
+  transition: border 0.18s, background 0.18s;
+}
+.field input:focus, .field textarea:focus {
+  border-color: var(--sky-dark);
+  background: #fff;
+}
+.field textarea { resize: vertical; min-height: 66px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+
+/* ── COLOR PICKER ── */
+.color-pick-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  margin-bottom: 2px;
+}
+.cp-swatch {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+  outline: none;
+  flex-shrink: 0;
+}
+.cp-swatch:hover { transform: scale(1.15); }
+.cp-swatch.selected { border-color: var(--text); transform: scale(1.15); }
+.cp-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-weight: 700;
+}
+
+/* ── BUTTONS ── */
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  border-radius: 14px;
+  border: none;
+  font-family: 'Baloo 2', cursive;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, #38BDF8, #818CF8);
+  box-shadow: 0 4px 16px rgba(56,189,248,0.30);
+  transition: transform 0.15s, box-shadow 0.15s;
+  margin-top: 4px;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(56,189,248,0.38); }
+.btn-primary:disabled { opacity: 0.55; transform: none; cursor: not-allowed; }
+
+.btn-outline {
+  width: 100%;
+  padding: 11px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--muted);
+  background: #fff;
+  transition: border 0.15s, color 0.15s;
+  margin-top: 8px;
+}
+.btn-outline:hover { border-color: var(--sky-dark); color: var(--sky-deep); }
+
+.err { color: #B91C1C; font-size: 0.82rem; font-weight: 700; margin-top: 8px; min-height: 1.2em; }
+
+/* ── DIVIDER ── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.divider::before, .divider::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
+
+/* ── LOGIN ── */
+.role-row { display: flex; gap: 9px; margin-bottom: 16px; }
+.role-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 12px;
+  border: 2.5px solid var(--border);
+  font-family: 'Baloo 2', cursive;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  background: #F5FAFF;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+.role-btn.active {
+  border-color: var(--sky-dark);
+  background: var(--sky);
+  color: var(--sky-deep);
+}
+.pin-wrap { position: relative; }
+.pin-wrap input { padding-right: 44px; letter-spacing: 0.15em; font-size: 1.08rem; font-weight: 800; }
+.eye-btn {
+  position: absolute; right: 12px; top: 50%;
+  transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  font-size: 1rem; color: var(--muted); padding: 4px;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 0;
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+}
+.topbar-who { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.btn-logout {
+  padding: 5px 13px;
+  border-radius: 20px;
+  border: 2px solid var(--border);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: #fff;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+.btn-logout:hover { border-color: #FCA5A5; color: #B91C1C; }
+
+.main-inner {
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px 16px 100px;
+}
+
+.main-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.75rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--sky-deep);
+  margin-bottom: 2px;
+}
+.main-sub { text-align: center; color: var(--muted); font-size: 0.81rem; margin-bottom: 14px; }
+
+/* ── SYNC BAR ── */
+.sync-bar {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 14px;
+  border-radius: 30px;
+  display: inline-block;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 18px;
+}
+.sync-bar.ok   { background: #DCFCE7; color: #166534; }
+.sync-bar.err  { background: #FEE2E2; color: #B91C1C; }
+.sync-bar.wait { background: #FEF9C3; color: #854D0E; }
+
+/* ── SCORE CARDS ── */
+.score-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+.score-card {
+  border-radius: var(--r);
+  padding: 18px 12px 15px;
+  text-align: center;
+  transition: transform 0.2s;
+  background: var(--ktl, #EFF6FF);
+  border: 2px solid var(--ktm, #BAE6FD);
+}
+.score-card:hover { transform: translateY(-3px); }
+.sc-emoji { font-size: 2.4rem; margin-bottom: 5px; }
+.sc-name {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--kt, #0369A1);
+  margin-bottom: 2px;
+}
+.sc-score {
+  font-size: 2.8rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--kt, #0369A1);
+  margin: 4px 0;
+}
+.sc-label { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.sc-stars { margin-top: 7px; font-size: 0.95rem; min-height: 1.2rem; }
+
+/* ── PANEL ── */
+.panel {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: 20px 17px;
+  margin-bottom: 16px;
+  border: 1.5px solid var(--border);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+.panel-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--sky-deep);
+}
+
+/* ── KID TOGGLE ── */
+.kid-row { display: flex; gap: 9px; margin-bottom: 11px; }
+.kid-btn {
+  flex: 1;
+  padding: 9px 4px;
+  border-radius: 12px;
+  border: 2.5px solid var(--border);
+  font-family: 'Baloo 2', cursive;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  background: #F5FAFF;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+/* active state driven by JS with inline vars */
+.kid-btn.active {
+  background: var(--ktl, #EFF6FF);
+  border-color: var(--ktm, #BAE6FD);
+  color: var(--kt, #0369A1);
+}
+
+/* ── TYPE BUTTONS (add/subtract — always green/red) ── */
+.type-row { display: flex; gap: 9px; margin-bottom: 11px; }
+.type-btn {
+  flex: 1;
+  padding: 9px;
+  border-radius: 12px;
+  border: 2.5px solid var(--border);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  background: #fff;
+  transition: all 0.15s;
+  color: var(--muted);
+}
+.type-btn.plus.active  { background: var(--plus-bg);  border-color: var(--plus-border);  color: var(--plus-text); }
+.type-btn.minus.active { background: var(--minus-bg); border-color: var(--minus-border); color: var(--minus-text); }
+
+/* ── HISTORY ── */
+.filter-row { display: flex; gap: 7px; margin-bottom: 13px; flex-wrap: wrap; }
+.chip {
+  padding: 4px 11px;
+  border-radius: 20px;
+  border: 2px solid var(--border);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: #fff;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+.chip.active { border-color: #555; background: #F0F4F8; color: #334155; }
+.chip.ck1.active { background: var(--k1-light, #EFF6FF); border-color: var(--k1-mid, #BAE6FD); color: var(--k1-color, #0369A1); }
+.chip.ck2.active { background: var(--k2-light, #F5F3FF); border-color: var(--k2-mid, #DDD6FE); color: var(--k2-color, #6D28D9); }
+
+.history-list { display: flex; flex-direction: column; gap: 8px; }
+.h-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #F8FCFF;
+  border-left: 4px solid var(--ktm, #BAE6FD);
+  animation: slideIn 0.25s ease;
+}
+@keyframes slideIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+.h-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+.h-body { flex: 1; min-width: 0; }
+.h-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 2px; }
+.h-name { font-weight: 800; font-size: 0.86rem; }
+.h-pts {
+  font-weight: 900;
+  font-size: 0.85rem;
+  padding: 1px 8px;
+  border-radius: 20px;
+}
+.pts-plus  { background: var(--plus-bg);  color: var(--plus-text); }
+.pts-minus { background: var(--minus-bg); color: var(--minus-text); }
+.h-note { font-size: 0.79rem; color: var(--muted); word-break: break-word; }
+.h-time { font-size: 0.71rem; color: #B0C8DE; font-weight: 600; white-space: nowrap; flex-shrink: 0; margin-top: 1px; }
+
+.btn-clear {
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: #B0C8DE;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 3px 7px;
+  border-radius: 8px;
+}
+.btn-clear:hover { color: #B91C1C; }
+.empty { text-align: center; color: #B0C8DE; font-size: 0.88rem; padding: 26px 0; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  background: #1E3A5F;
+  color: #fff;
+  padding: 11px 22px;
+  border-radius: 30px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+  z-index: 9999;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── LOADING ── */
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: rgba(240,249,255,0.9);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; flex-direction: column; gap: 12px;
+}
+.loading-overlay.hidden { display: none; }
+.spinner {
+  width: 38px; height: 38px;
+  border: 3px solid var(--sky-mid);
+  border-top-color: var(--sky-dark);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 400px) {
+  .score-grid { gap: 10px; }
+  .sc-score { font-size: 2.2rem; }
+  .card { padding: 22px 16px; }
+}
 </style>
 </head>
 <body>
 
+<!-- 雲朵背景 -->
+<div class="clouds-deco">
+  <div class="cloud cloud-a" style="left:-120px"></div>
+  <div class="cloud cloud-b" style="left:-80px"></div>
+  <div class="cloud cloud-c" style="left:-60px"></div>
+</div>
+
+<div class="loading-overlay" id="loading"><div class="spinner"></div></div>
+
 <!-- ══ SETUP ══ -->
-<div id="setup-screen">
-  <div class="setup-card">
-    <div class="setup-title">⭐ 首次設定</div>
-    <div class="setup-sub">
-      請填入你的 Firebase 設定與家庭資訊。<br>
-      只需要設定一次，之後自動記住。<br>
-      不知道怎麼取得 Firebase 設定？
-      <a href="https://github.com/lubart0618/kids-points-system#readme" target="_blank">查看教學 →</a>
+<div class="screen" id="screen-setup">
+  <div class="logo">☀️</div>
+  <div class="app-title">寶貝集點系統</div>
+  <div class="app-sub">第一次使用，先建立你的家庭帳號吧！</div>
+  <div class="card">
+    <div class="section-title">建立家庭帳號</div>
+    <div class="section-sub">填完就能開始！每個家庭資料完全獨立，朋友也可以建立自己的帳號。</div>
+
+    <div class="field">
+      <label>家庭暱稱</label>
+      <input id="s-family" placeholder="例如：林家 / 我的寶貝們" maxlength="20">
     </div>
 
-    <label class="setup-label">🔥 Firebase Database URL</label>
-    <input class="setup-input" id="s-dburl" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app">
+    <div class="divider">小孩設定</div>
 
-    <label class="setup-label">🔑 Firebase API Key</label>
-    <input class="setup-input" id="s-apikey" placeholder="AIzaSy...">
-
-    <label class="setup-label">📁 Firebase Project ID</label>
-    <input class="setup-input" id="s-projectid" placeholder="your-project-id">
-
-    <label class="setup-label">📱 Firebase App ID</label>
-    <input class="setup-input" id="s-appid" placeholder="1:000000000000:web:xxxxxxxxxxxxxxxxxx">
-
-    <hr class="setup-divider">
-
-    <label class="setup-label">👦 小孩一的名字</label>
-    <input class="setup-input" id="s-kid1" placeholder="例如：Shawn">
-
-    <label class="setup-label">👧 小孩二的名字</label>
-    <input class="setup-input" id="s-kid2" placeholder="例如：Ray">
-
-    <hr class="setup-divider">
-
-    <label class="setup-label">👨 爸爸的登入密碼</label>
-    <input class="setup-input" id="s-pwd-dad" type="password" placeholder="例如：0618">
-
-    <label class="setup-label">👩 媽媽的登入密碼</label>
-    <input class="setup-input" id="s-pwd-mom" type="password" placeholder="例如：0427">
-
-    <button class="setup-btn" onclick="doSetup()">開始使用 🚀</button>
-    <div class="setup-err" id="setup-err"></div>
-
-    <hr class="setup-divider">
-    <div class="setup-note">
-      設定資料僅儲存在你的裝置上，不會上傳到任何伺服器。<br>
-      點數資料會同步到你自己的 Firebase 資料庫。
+    <!-- 小孩一 -->
+    <div class="field">
+      <label>👦 小孩一名字</label>
+      <input id="s-kid1" placeholder="例如：小明" maxlength="10">
     </div>
+    <div class="field">
+      <div class="cp-label">小孩一的專屬顏色</div>
+      <div class="color-pick-row" id="cp1">
+        <div class="cp-swatch selected" data-theme="rose"   style="background:#FB7185" onclick="pickColor(1,'rose',this)"   title="玫瑰粉"></div>
+        <div class="cp-swatch"          data-theme="sky"    style="background:#38BDF8" onclick="pickColor(1,'sky',this)"    title="天空藍"></div>
+        <div class="cp-swatch"          data-theme="purple" style="background:#A78BFA" onclick="pickColor(1,'purple',this)" title="薰衣草紫"></div>
+        <div class="cp-swatch"          data-theme="green"  style="background:#4ADE80" onclick="pickColor(1,'green',this)"  title="嫩草綠"></div>
+        <div class="cp-swatch"          data-theme="amber"  style="background:#FBBF24" onclick="pickColor(1,'amber',this)"  title="陽光橘"></div>
+      </div>
+    </div>
+
+    <!-- 小孩二 -->
+    <div class="field">
+      <label>👧 小孩二名字</label>
+      <input id="s-kid2" placeholder="例如：小美" maxlength="10">
+    </div>
+    <div class="field">
+      <div class="cp-label">小孩二的專屬顏色</div>
+      <div class="color-pick-row" id="cp2">
+        <div class="cp-swatch"          data-theme="rose"   style="background:#FB7185" onclick="pickColor(2,'rose',this)"   title="玫瑰粉"></div>
+        <div class="cp-swatch"          data-theme="sky"    style="background:#38BDF8" onclick="pickColor(2,'sky',this)"    title="天空藍"></div>
+        <div class="cp-swatch selected" data-theme="purple" style="background:#A78BFA" onclick="pickColor(2,'purple',this)" title="薰衣草紫"></div>
+        <div class="cp-swatch"          data-theme="green"  style="background:#4ADE80" onclick="pickColor(2,'green',this)"  title="嫩草綠"></div>
+        <div class="cp-swatch"          data-theme="amber"  style="background:#FBBF24" onclick="pickColor(2,'amber',this)"  title="陽光橘"></div>
+      </div>
+    </div>
+
+    <div class="divider">父母密碼設定</div>
+    <div class="row-2">
+      <div class="field">
+        <label>👨 爸爸密碼</label>
+        <input id="s-dad" type="password" placeholder="自訂密碼">
+      </div>
+      <div class="field">
+        <label>👩 媽媽密碼</label>
+        <input id="s-mom" type="password" placeholder="自訂密碼">
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="doSetup()">建立帳號，開始使用 🚀</button>
+    <div class="err" id="setup-err"></div>
+  </div>
+  <div style="margin-top:14px; font-size:0.78rem; color:var(--muted); text-align:center; max-width:360px; line-height:1.7;">
+    已有帳號？<a href="#" onclick="showLogin()" style="color:var(--sky-deep); font-weight:700;">點此登入</a><br>
+    點數資料儲存在雲端，任何裝置都能同步。
   </div>
 </div>
 
 <!-- ══ LOGIN ══ -->
-<div id="login-screen">
-  <div class="login-logo">⭐</div>
-  <div class="login-title" id="app-title">寶貝集點系統</div>
-  <div class="login-sub">請先登入才能管理點數</div>
-  <div class="login-card">
-    <div class="role-select">
+<div class="screen" id="screen-login">
+  <div class="logo">☀️</div>
+  <div class="app-title" id="login-title">寶貝集點系統</div>
+  <div class="app-sub">請先登入才能管理點數</div>
+  <div class="card">
+    <div class="role-row">
       <button class="role-btn active" id="role-dad" onclick="selectRole('dad')">👨 爸爸</button>
-      <button class="role-btn" id="role-mom" onclick="selectRole('mom')">👩 媽媽</button>
+      <button class="role-btn"        id="role-mom" onclick="selectRole('mom')">👩 媽媽</button>
     </div>
-    <label class="login-label">密碼</label>
-    <div class="pin-wrap">
-      <input class="pin-input" type="password" id="pin-input" placeholder="輸入密碼"
-             inputmode="numeric" maxlength="10" onkeydown="if(event.key==='Enter')doLogin()">
-      <button class="eye-btn" onclick="toggleEye()">👁</button>
+    <div class="field">
+      <label>密碼</label>
+      <div class="pin-wrap">
+        <input id="pin-input" type="password" placeholder="輸入密碼"
+               maxlength="20" onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="eye-btn" onclick="toggleEye()">👁</button>
+      </div>
     </div>
-    <button class="login-btn" onclick="doLogin()">登入</button>
-    <button class="faceid-btn hidden" id="faceid-btn" onclick="doFaceID()">
-      👁 使用 Face ID / 指紋登入
-    </button>
-    <div class="login-err" id="login-err"></div>
-    <div class="reset-link"><a onclick="resetSetup()">重新設定系統</a></div>
+    <button class="btn-primary" onclick="doLogin()">登入 →</button>
+    <div class="err" id="login-err"></div>
+    <button class="btn-outline" onclick="switchFamily()">切換家庭 / 重新設定</button>
   </div>
 </div>
 
 <!-- ══ APP ══ -->
-<div id="app-screen">
+<div id="screen-app">
   <div class="topbar">
-    <div class="topbar-user" id="topbar-user"></div>
-    <button class="logout-btn" onclick="doLogout()">登出</button>
+    <div class="topbar-who" id="topbar-who"></div>
+    <button class="btn-logout" onclick="doLogout()">登出</button>
   </div>
-  <h1 class="site-title">⭐ <span id="app-title2">寶貝集點系統</span></h1>
-  <p class="subtitle">記錄每一個值得被看見的表現 🌈</p>
-  <div id="sync-status" class="connecting">⏳ 連線中...</div>
+  <div class="main-inner">
+    <div class="main-title">☀️ <span id="app-title-main">寶貝集點系統</span></div>
+    <div class="main-sub">記錄每一個值得被看見的好表現 🌈</div>
+    <div class="sync-bar wait" id="sync-bar">⏳ 連線中...</div>
 
-  <div class="cards">
-    <div class="card shawn">
-      <div class="avatar" id="kid1-avatar">👦</div>
-      <div class="name" id="kid1-name">小孩一</div>
-      <div class="score" id="kid1-score">0</div>
-      <div class="label">點數</div>
-      <div class="stars" id="kid1-stars"></div>
+    <!-- 分數卡 -->
+    <div class="score-grid">
+      <div class="score-card" id="sc-card-k1">
+        <div class="sc-emoji" id="sc-k1-emoji">👦</div>
+        <div class="sc-name"  id="sc-k1-name">小孩一</div>
+        <div class="sc-score" id="sc-k1-score">0</div>
+        <div class="sc-label">點數</div>
+        <div class="sc-stars" id="sc-k1-stars"></div>
+      </div>
+      <div class="score-card" id="sc-card-k2">
+        <div class="sc-emoji" id="sc-k2-emoji">👧</div>
+        <div class="sc-name"  id="sc-k2-name">小孩二</div>
+        <div class="sc-score" id="sc-k2-score">0</div>
+        <div class="sc-label">點數</div>
+        <div class="sc-stars" id="sc-k2-stars"></div>
+      </div>
     </div>
-    <div class="card ray">
-      <div class="avatar" id="kid2-avatar">👧</div>
-      <div class="name" id="kid2-name">小孩二</div>
-      <div class="score" id="kid2-score">0</div>
-      <div class="label">點數</div>
-      <div class="stars" id="kid2-stars"></div>
-    </div>
-  </div>
 
-  <div class="panel">
-    <h2>✏️ 新增點數</h2>
-    <div class="toggle-row">
-      <button class="toggle-btn shawn-btn active" id="btn-kid1" onclick="selectKid('kid1')">👦 <span id="btn-kid1-name">小孩一</span></button>
-      <button class="toggle-btn ray-btn" id="btn-kid2" onclick="selectKid('kid2')">👧 <span id="btn-kid2-name">小孩二</span></button>
+    <!-- 加減點 -->
+    <div class="panel">
+      <div class="panel-title">✏️ 加減點數</div>
+      <div class="kid-row">
+        <button class="kid-btn active" id="btn-k1" onclick="selKid('k1')">👦 <span id="btn-k1-name">小孩一</span></button>
+        <button class="kid-btn"        id="btn-k2" onclick="selKid('k2')">👧 <span id="btn-k2-name">小孩二</span></button>
+      </div>
+      <div class="type-row">
+        <button class="type-btn plus  active" id="btn-plus"  onclick="selType('plus')">👍 加點</button>
+        <button class="type-btn minus"        id="btn-minus" onclick="selType('minus')">👎 扣點</button>
+      </div>
+      <div class="field">
+        <input type="number" id="pts-input" placeholder="點數（例如：5）" min="1" max="999">
+      </div>
+      <div class="field">
+        <textarea id="note-input" placeholder="備注：為什麼加 / 扣點？"></textarea>
+      </div>
+      <button class="btn-primary" id="submit-btn" onclick="doAddPoints()">確認送出 🎉</button>
     </div>
-    <div class="row">
-      <button class="type-btn plus active" id="btn-plus" onclick="selectType('plus')">👍 加點</button>
-      <button class="type-btn minus" id="btn-minus" onclick="selectType('minus')">👎 扣點</button>
-    </div>
-    <input type="number" id="pts-input" placeholder="點數（例如：5）" min="1" max="100">
-    <textarea id="note-input" placeholder="備注：因為什麼表現？"></textarea>
-    <button class="submit-btn" id="submit-btn" onclick="addPoints()">確認送出 🎉</button>
-  </div>
 
-  <div class="history-panel">
-    <h2>
-      <span>📋 加減點紀錄</span>
-      <button class="clear-btn" onclick="clearHistory()">清除全部</button>
-    </h2>
-    <div class="filter-row">
-      <button class="filter-chip active" id="chip-all"   onclick="setFilter('all')">全部</button>
-      <button class="filter-chip shawn-chip" id="chip-kid1" onclick="setFilter('kid1')">👦 <span class="chip-kid1-name">小孩一</span></button>
-      <button class="filter-chip ray-chip"   id="chip-kid2" onclick="setFilter('kid2')">👧 <span class="chip-kid2-name">小孩二</span></button>
-      <button class="filter-chip" id="chip-plus"  onclick="setFilter('plus')">👍 加點</button>
-      <button class="filter-chip" id="chip-minus" onclick="setFilter('minus')">👎 扣點</button>
+    <!-- 紀錄 -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">📋 加減點紀錄</div>
+        <button class="btn-clear" onclick="doClearAll()">清除全部</button>
+      </div>
+      <div class="filter-row">
+        <button class="chip active" id="chip-all"   onclick="setFilter('all')">全部</button>
+        <button class="chip ck1"    id="chip-k1"    onclick="setFilter('k1')">👦 <span class="kid1-lbl">小孩一</span></button>
+        <button class="chip ck2"    id="chip-k2"    onclick="setFilter('k2')">👧 <span class="kid2-lbl">小孩二</span></button>
+        <button class="chip"        id="chip-plus"  onclick="setFilter('plus')">👍 加點</button>
+        <button class="chip"        id="chip-minus" onclick="setFilter('minus')">👎 扣點</button>
+      </div>
+      <div class="history-list" id="history-list"><div class="empty">還沒有紀錄哦 ✨</div></div>
     </div>
-    <div class="history-list" id="history-list"><div class="empty-state">連線中...</div></div>
   </div>
 </div>
 
 <div id="toast"></div>
 
-<script type="module">
-// ══════════════════════════════
-// CONFIG — 從 localStorage 讀取使用者設定
-// ══════════════════════════════
-function getConfig() {
-  const raw = localStorage.getItem('kp_config');
-  return raw ? JSON.parse(raw) : null;
-}
-function saveConfig(cfg) {
-  localStorage.setItem('kp_config', JSON.stringify(cfg));
-}
+<script>
+/* ═══════════════════════════════════════════════
+   SUPABASE CONFIG
+   填入你的 Supabase URL 和 anon key
+   取得方式見「部署說明.md」
+════════════════════════════════════════════════ */
+const SUPABASE_URL     = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 
-// ══════════════════════════════
-// SETUP
-// ══════════════════════════════
-window.doSetup = function() {
-  const dbUrl     = document.getElementById('s-dburl').value.trim();
-  const apiKey    = document.getElementById('s-apikey').value.trim();
-  const projectId = document.getElementById('s-projectid').value.trim();
-  const appId     = document.getElementById('s-appid').value.trim();
-  const kid1      = document.getElementById('s-kid1').value.trim();
-  const kid2      = document.getElementById('s-kid2').value.trim();
-  const pwdDad    = document.getElementById('s-pwd-dad').value.trim();
-  const pwdMom    = document.getElementById('s-pwd-mom').value.trim();
-  const err       = document.getElementById('setup-err');
-
-  if (!dbUrl || !apiKey || !projectId || !appId)
-    return (err.textContent = '請填寫所有 Firebase 設定欄位');
-  if (!kid1 || !kid2)
-    return (err.textContent = '請填寫兩個小孩的名字');
-  if (!pwdDad || !pwdMom)
-    return (err.textContent = '請設定爸爸和媽媽的密碼');
-
-  saveConfig({ dbUrl, apiKey, projectId, appId, kid1, kid2, pwdDad, pwdMom });
-  location.reload();
+/* ── 5 種顏色主題定義 ── */
+const THEMES = {
+  rose:   { color:'#BE123C', light:'#FFF1F5', mid:'#FECDD3', dark:'#9F1239' },
+  sky:    { color:'#0369A1', light:'#EFF6FF', mid:'#BAE6FD', dark:'#075985' },
+  purple: { color:'#6D28D9', light:'#F5F3FF', mid:'#DDD6FE', dark:'#5B21B6' },
+  green:  { color:'#15803D', light:'#F0FDF4', mid:'#BBF7D0', dark:'#166534' },
+  amber:  { color:'#B45309', light:'#FFFBEB', mid:'#FDE68A', dark:'#92400E' },
 };
 
-window.resetSetup = function() {
-  if (!confirm('確定要重新設定？所有本機設定將清除（Firebase 的點數資料不受影響）')) return;
-  localStorage.removeItem('kp_config');
-  localStorage.removeItem('kp_cred_dad');
-  localStorage.removeItem('kp_cred_mom');
+/* emoji per theme for a little extra fun */
+const THEME_EMOJI = {
+  rose:'🌸', sky:'💙', purple:'💜', green:'🍀', amber:'🌟'
+};
+
+/* ── STATE ── */
+let sb = null;
+let family = null;
+let currentRole = 'dad';
+let selectedKid = 'k1';
+let selectedType = 'plus';
+let currentFilter = 'all';
+let allRecords = [];
+let scores = { k1: 0, k2: 0 };
+let pollInterval = null;
+let kid1Color = 'rose';
+let kid2Color = 'purple';
+
+const LOCAL_KEY = 'kidspoints_family_id';
+
+/* ── SETUP COLOR PICKER ── */
+window.pickColor = function(kid, theme, el) {
+  const cpId = `cp${kid}`;
+  document.querySelectorAll(`#${cpId} .cp-swatch`).forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  if (kid === 1) kid1Color = theme;
+  else kid2Color = theme;
+};
+
+/* ── INIT ── */
+window.addEventListener('load', async () => {
+  try {
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  } catch(e) {
+    hide('loading'); showSetup(); return;
+  }
+  const savedId = localStorage.getItem(LOCAL_KEY);
+  if (savedId) {
+    const { data } = await sb.from('families').select('*').eq('id', savedId).single();
+    if (data) {
+      family = data;
+      applyThemes();
+      applyNames();
+      const savedRole = sessionStorage.getItem('kp_role');
+      if (savedRole) { currentRole = savedRole; loginSuccess(savedRole); }
+      else showScreen('screen-login');
+    } else showSetup();
+  } else showSetup();
+  hide('loading');
+});
+
+function hide(id) { document.getElementById(id).classList.add('hidden'); }
+
+function showSetup() { showScreen('screen-setup'); }
+function showLogin() { showScreen('screen-login'); }
+
+function showScreen(id) {
+  ['screen-setup','screen-login','screen-app'].forEach(s => {
+    const el = document.getElementById(s);
+    el.classList.remove('active');
+    if (s === 'screen-app') el.style.display = 'none';
+  });
+  const target = document.getElementById(id);
+  if (id === 'screen-app') target.style.display = 'flex';
+  else target.classList.add('active');
+}
+
+/* ── APPLY THEMES ── */
+function applyThemes() {
+  if (!family) return;
+  kid1Color = family.color_k1 || 'rose';
+  kid2Color = family.color_k2 || 'purple';
+
+  // Score cards
+  applyCardTheme('sc-card-k1', kid1Color);
+  applyCardTheme('sc-card-k2', kid2Color);
+
+  // Kid buttons in add-points panel
+  applyKidBtnTheme('btn-k1', kid1Color);
+  applyKidBtnTheme('btn-k2', kid2Color);
+
+  // Filter chips
+  const t1 = THEMES[kid1Color], t2 = THEMES[kid2Color];
+  const root = document.documentElement;
+  root.style.setProperty('--k1-color', t1.color);
+  root.style.setProperty('--k1-light', t1.light);
+  root.style.setProperty('--k1-mid',   t1.mid);
+  root.style.setProperty('--k2-color', t2.color);
+  root.style.setProperty('--k2-light', t2.light);
+  root.style.setProperty('--k2-mid',   t2.mid);
+
+  // History items store theme in data attr; re-render picks it up
+}
+
+function applyCardTheme(elId, theme) {
+  const t = THEMES[theme];
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.style.background = t.light;
+  el.style.borderColor = t.mid;
+  el.querySelector('.sc-name').style.color  = t.color;
+  el.querySelector('.sc-score').style.color = t.color;
+}
+
+function applyKidBtnTheme(elId, theme) {
+  const t = THEMES[theme];
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.style.setProperty('--ktl', t.light);
+  el.style.setProperty('--ktm', t.mid);
+  el.style.setProperty('--kt',  t.color);
+}
+
+/* ── APPLY NAMES ── */
+function applyNames() {
+  if (!family) return;
+  const { kid1, kid2, name } = family;
+  document.getElementById('sc-k1-name').textContent = kid1;
+  document.getElementById('sc-k2-name').textContent = kid2;
+  document.getElementById('btn-k1-name').textContent = kid1;
+  document.getElementById('btn-k2-name').textContent = kid2;
+  document.querySelectorAll('.kid1-lbl').forEach(el => el.textContent = kid1);
+  document.querySelectorAll('.kid2-lbl').forEach(el => el.textContent = kid2);
+  document.getElementById('login-title').textContent = name + ' 集點系統';
+  document.getElementById('app-title-main').textContent = name + ' 集點';
+
+  // Emoji by theme
+  const e1 = document.getElementById('sc-k1-emoji');
+  const e2 = document.getElementById('sc-k2-emoji');
+  if (e1) e1.textContent = THEME_EMOJI[family.color_k1 || 'rose'] || '👦';
+  if (e2) e2.textContent = THEME_EMOJI[family.color_k2 || 'purple'] || '👧';
+}
+
+/* ── SETUP ── */
+window.doSetup = async function() {
+  const familyName = v('s-family');
+  const kid1 = v('s-kid1'), kid2 = v('s-kid2');
+  const pwdDad = v('s-dad'), pwdMom = v('s-mom');
+  const err = document.getElementById('setup-err');
+
+  if (!familyName) return (err.textContent = '請填寫家庭暱稱');
+  if (!kid1 || !kid2) return (err.textContent = '請填寫兩個小孩的名字');
+  if (!pwdDad || !pwdMom) return (err.textContent = '請設定爸爸和媽媽的密碼');
+  if (kid1Color === kid2Color) return (err.textContent = '兩個小孩的顏色不能一樣哦！請各選不同的顏色');
+  err.textContent = '';
+
+  const id = `family_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+  const { error } = await sb.from('families').insert({
+    id, name: familyName, kid1, kid2,
+    pwd_dad: pwdDad, pwd_mom: pwdMom,
+    color_k1: kid1Color, color_k2: kid2Color,
+    score_k1: 0, score_k2: 0
+  });
+  if (error) return (err.textContent = '建立失敗：' + error.message);
+
+  localStorage.setItem(LOCAL_KEY, id);
+  family = { id, name: familyName, kid1, kid2, pwd_dad: pwdDad, pwd_mom: pwdMom,
+             color_k1: kid1Color, color_k2: kid2Color, score_k1: 0, score_k2: 0 };
+  applyThemes(); applyNames();
+  showScreen('screen-login');
+  toast('帳號建立成功！請登入 🎉');
+};
+
+/* ── LOGIN ── */
+window.selectRole = function(role) {
+  currentRole = role;
+  document.getElementById('role-dad').classList.toggle('active', role === 'dad');
+  document.getElementById('role-mom').classList.toggle('active', role === 'mom');
+  document.getElementById('pin-input').value = '';
+  document.getElementById('login-err').textContent = '';
+};
+
+window.toggleEye = function() {
+  const inp = document.getElementById('pin-input');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+};
+
+window.doLogin = function() {
+  const pin = document.getElementById('pin-input').value.trim();
+  const expected = currentRole === 'dad' ? family.pwd_dad : family.pwd_mom;
+  if (pin === expected) loginSuccess(currentRole);
+  else {
+    document.getElementById('login-err').textContent = '密碼錯誤，請再試一次 🔒';
+    document.getElementById('pin-input').value = '';
+  }
+};
+
+function loginSuccess(role) {
+  sessionStorage.setItem('kp_role', role);
+  const names = { dad: '👨 爸爸', mom: '👩 媽媽' };
+  document.getElementById('topbar-who').textContent = `登入身份：${names[role]}`;
+  showScreen('screen-app');
+  loadData();
+  if (pollInterval) clearInterval(pollInterval);
+  pollInterval = setInterval(loadData, 8000);
+}
+
+window.doLogout = function() {
   sessionStorage.removeItem('kp_role');
-  location.reload();
+  if (pollInterval) clearInterval(pollInterval);
+  showScreen('screen-login');
+  document.getElementById('pin-input').value = '';
 };
 
-// ══════════════════════════════
-// INIT — 根據是否有設定決定顯示哪個畫面
-// ══════════════════════════════
-const cfg = getConfig();
+window.switchFamily = function() {
+  if (!confirm('確定要切換？本機設定將清除（雲端資料不受影響）')) return;
+  localStorage.removeItem(LOCAL_KEY);
+  sessionStorage.removeItem('kp_role');
+  if (pollInterval) clearInterval(pollInterval);
+  family = null;
+  showSetup();
+};
 
-if (!cfg) {
-  document.getElementById('setup-screen').style.display = 'flex';
-} else {
-  // 套用小孩名字
-  applyKidNames(cfg);
-  document.getElementById('setup-screen').style.display = 'none';
-
-  // 動態載入 Firebase
-  initApp(cfg);
-}
-
-function applyKidNames(cfg) {
-  document.getElementById('kid1-name').textContent    = cfg.kid1;
-  document.getElementById('kid2-name').textContent    = cfg.kid2;
-  document.getElementById('btn-kid1-name').textContent = cfg.kid1;
-  document.getElementById('btn-kid2-name').textContent = cfg.kid2;
-  document.querySelectorAll('.chip-kid1-name').forEach(el => el.textContent = cfg.kid1);
-  document.querySelectorAll('.chip-kid2-name').forEach(el => el.textContent = cfg.kid2);
-}
-
-async function initApp(cfg) {
-  const { initializeApp }  = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js");
-  const { getDatabase, ref, onValue, set, push, remove } = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js");
-
-  const firebaseConfig = {
-    apiKey:            cfg.apiKey,
-    authDomain:        `${cfg.projectId}.firebaseapp.com`,
-    databaseURL:       cfg.dbUrl,
-    projectId:         cfg.projectId,
-    storageBucket:     `${cfg.projectId}.firebasestorage.app`,
-    appId:             cfg.appId
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db  = getDatabase(app);
-
-  // ── Passwords ──
-  const PASSWORDS  = { dad: cfg.pwdDad, mom: cfg.pwdMom };
-  const ROLE_NAMES = { dad: '👨 爸爸', mom: '👩 媽媽' };
-
-  // ── State ──
-  let currentRole   = 'dad';
-  let selectedKid   = 'kid1';
-  let selectedType  = 'plus';
-  let currentFilter = 'all';
-  let allRecords    = [];
-  let scores        = { kid1: 0, kid2: 0 };
-
-  // ══ LOGIN ══
-  window.selectRole = function(role) {
-    currentRole = role;
-    document.getElementById('role-dad').classList.toggle('active', role === 'dad');
-    document.getElementById('role-mom').classList.toggle('active', role === 'mom');
-    document.getElementById('pin-input').value = '';
-    document.getElementById('login-err').textContent = '';
-    checkBiometric();
-  };
-
-  window.toggleEye = function() {
-    const inp = document.getElementById('pin-input');
-    inp.type = inp.type === 'password' ? 'text' : 'password';
-  };
-
-  window.doLogin = function() {
-    const pin = document.getElementById('pin-input').value.trim();
-    if (pin === PASSWORDS[currentRole]) {
-      loginSuccess(currentRole);
-    } else {
-      document.getElementById('login-err').textContent = '密碼錯誤，請再試一次 🔒';
-      document.getElementById('pin-input').value = '';
-    }
-  };
-
-  function loginSuccess(role) {
-    sessionStorage.setItem('kp_role', role);
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('app-screen').style.display = 'block';
-    document.getElementById('topbar-user').textContent = `登入身份：${ROLE_NAMES[role]}`;
-    document.getElementById('login-err').textContent = '';
-    initFirebaseListeners();
-    const credId = localStorage.getItem(`kp_cred_${role}`);
-    if (!credId) setTimeout(() => offerBiometricRegister(role), 1200);
-  }
-
-  window.doLogout = function() {
-    sessionStorage.removeItem('kp_role');
-    document.getElementById('login-screen').style.display = 'flex';
-    document.getElementById('app-screen').style.display = 'none';
-    document.getElementById('pin-input').value = '';
-  };
-
-  // Auto-login
-  const savedRole = sessionStorage.getItem('kp_role');
-  if (savedRole && PASSWORDS[savedRole]) {
-    currentRole = savedRole;
-    document.getElementById('login-screen').style.display = 'flex';
-    loginSuccess(savedRole);
-  } else {
-    document.getElementById('login-screen').style.display = 'flex';
-    checkBiometric();
-  }
-
-  // ══ BIOMETRIC ══
-  function checkBiometric() {
-    if (!window.PublicKeyCredential) return;
-    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok => {
-      const credId = localStorage.getItem(`kp_cred_${currentRole}`);
-      document.getElementById('faceid-btn').classList.toggle('hidden', !(ok && credId));
-    });
-  }
-
-  async function offerBiometricRegister(role) {
-    if (!window.PublicKeyCredential) return;
-    const ok = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-    if (!ok) return;
-    if (!confirm('要啟用 Face ID / 指紋快速登入嗎？\n下次就不用輸入密碼了！')) return;
-    try {
-      const challenge = crypto.getRandomValues(new Uint8Array(32));
-      const cred = await navigator.credentials.create({ publicKey: {
-        challenge,
-        rp: { name: '寶貝集點系統' },
-        user: { id: new TextEncoder().encode(`kidspoints_${role}`), name: role, displayName: ROLE_NAMES[role] },
-        pubKeyCredParams: [{ type:'public-key', alg:-7 }, { type:'public-key', alg:-257 }],
-        authenticatorSelection: { authenticatorAttachment:'platform', userVerification:'required' },
-        timeout: 60000
-      }});
-      localStorage.setItem(`kp_cred_${role}`, btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
-      showToast('Face ID 設定成功！下次可以直接用臉登入 😊');
-    } catch(e) {}
-  }
-
-  window.doFaceID = async function() {
-    const credIdB64 = localStorage.getItem(`kp_cred_${currentRole}`);
-    if (!credIdB64) { document.getElementById('login-err').textContent = '尚未設定 Face ID'; return; }
-    try {
-      const challenge  = crypto.getRandomValues(new Uint8Array(32));
-      const credIdBytes = Uint8Array.from(atob(credIdB64), c => c.charCodeAt(0));
-      await navigator.credentials.get({ publicKey: {
-        challenge,
-        allowCredentials: [{ type:'public-key', id:credIdBytes, transports:['internal'] }],
-        userVerification: 'required', timeout: 60000
-      }});
-      loginSuccess(currentRole);
-      showToast(`歡迎回來，${ROLE_NAMES[currentRole]}！`);
-    } catch(e) {
-      document.getElementById('login-err').textContent = 'Face ID 驗證失敗，請改用密碼';
-    }
-  };
-
-  // ══ FIREBASE LISTENERS ══
-  let fbInited = false;
-  function initFirebaseListeners() {
-    if (fbInited) return;
-    fbInited = true;
-    onValue(ref(db, 'scores'), snap => {
-      const d = snap.val() || {};
-      scores.kid1 = d.kid1 || 0;
-      scores.kid2 = d.kid2 || 0;
-      renderScores();
-      setStatus('connected', '🟢 雲端同步中');
-    }, () => setStatus('error', '❌ 連線失敗'));
-
-    onValue(ref(db, 'records'), snap => {
-      allRecords = [];
-      const d = snap.val();
-      if (d) { Object.entries(d).forEach(([k,v]) => allRecords.push({...v,key:k})); }
-      allRecords.sort((a,b) => b.ts - a.ts);
-      renderHistory();
-    });
-  }
-
-  function setStatus(type, msg) {
-    const el = document.getElementById('sync-status');
-    el.className = type; el.textContent = msg;
-  }
-
-  // ══ APP LOGIC ══
-  window.selectKid = function(kid) {
-    selectedKid = kid;
-    document.getElementById('btn-kid1').classList.toggle('active', kid === 'kid1');
-    document.getElementById('btn-kid2').classList.toggle('active', kid === 'kid2');
-  };
-
-  window.selectType = function(type) {
-    selectedType = type;
-    document.getElementById('btn-plus').classList.toggle('active', type === 'plus');
-    document.getElementById('btn-minus').classList.toggle('active', type === 'minus');
-  };
-
-  window.setFilter = function(f) {
-    currentFilter = f;
-    ['all','kid1','kid2','plus','minus'].forEach(k =>
-      document.getElementById('chip-'+k)?.classList.toggle('active', k===f));
+/* ── LOAD DATA ── */
+async function loadData() {
+  const sync = document.getElementById('sync-bar');
+  try {
+    const { data: f } = await sb.from('families')
+      .select('score_k1,score_k2').eq('id', family.id).single();
+    if (f) { scores.k1 = f.score_k1 || 0; scores.k2 = f.score_k2 || 0; renderScores(); }
+    const { data: recs } = await sb.from('records')
+      .select('*').eq('family_id', family.id).order('ts', { ascending: false }).limit(100);
+    allRecords = recs || [];
     renderHistory();
-  };
-
-  window.addPoints = async function() {
-    const pts  = parseInt(document.getElementById('pts-input').value);
-    const note = document.getElementById('note-input').value.trim();
-    if (!pts || pts <= 0) { showToast('請輸入有效的點數 🔢'); return; }
-    const btn = document.getElementById('submit-btn');
-    btn.disabled = true;
-    const delta    = selectedType === 'plus' ? pts : -pts;
-    const newScore = Math.max(0, (scores[selectedKid] || 0) + delta);
-    const kidName  = selectedKid === 'kid1' ? cfg.kid1 : cfg.kid2;
-    const now      = new Date();
-    try {
-      await set(ref(db, `scores/${selectedKid}`), newScore);
-      await push(ref(db, 'records'), {
-        kid: selectedKid, type: selectedType, pts, delta,
-        note: note || '（未填備注）',
-        time: now.toLocaleString('zh-TW', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }),
-        operator: ROLE_NAMES[currentRole],
-        ts: now.getTime()
-      });
-      document.getElementById('pts-input').value  = '';
-      document.getElementById('note-input').value = '';
-      showToast(`${kidName} ${delta>0?'+':''}${delta} 點！`);
-    } catch(e) { showToast('儲存失敗 😢'); }
-    btn.disabled = false;
-  };
-
-  window.clearHistory = async function() {
-    if (!confirm('確定要清除所有紀錄並重置點數嗎？')) return;
-    try {
-      await set(ref(db, 'scores'), { kid1: 0, kid2: 0 });
-      await remove(ref(db, 'records'));
-      showToast('已清除所有紀錄 🗑️');
-    } catch(e) { showToast('清除失敗 😢'); }
-  };
-
-  function renderScores() {
-    ['kid1','kid2'].forEach((kid, i) => {
-      const s = scores[kid] || 0;
-      document.getElementById(`${kid}-score`).textContent = s;
-      document.getElementById(`${kid}-stars`).textContent = '⭐'.repeat(Math.min(5, Math.floor(s/10)));
-    });
+    sync.className = 'sync-bar ok';
+    sync.textContent = '🟢 雲端同步中';
+  } catch(e) {
+    sync.className = 'sync-bar err';
+    sync.textContent = '❌ 連線失敗';
   }
+}
 
-  function renderHistory() {
-    const list = document.getElementById('history-list');
-    const f = currentFilter;
-    let filtered = allRecords.filter(r => {
-      if (f === 'all') return true;
-      if (f === 'kid1' || f === 'kid2') return r.kid === f;
-      if (f === 'plus' || f === 'minus') return r.type === f;
-      return true;
+/* ── SCORES ── */
+function renderScores() {
+  ['k1','k2'].forEach(k => {
+    const s = scores[k] || 0;
+    document.getElementById(`sc-${k}-score`).textContent = s;
+    document.getElementById(`sc-${k}-stars`).textContent = '⭐'.repeat(Math.min(5, Math.floor(s / 10)));
+  });
+}
+
+/* ── ADD/DEDUCT ── */
+window.selKid = function(kid) {
+  selectedKid = kid;
+  ['k1','k2'].forEach(k => {
+    const btn = document.getElementById('btn-' + k);
+    btn.classList.toggle('active', k === kid);
+  });
+};
+
+window.selType = function(type) {
+  selectedType = type;
+  document.getElementById('btn-plus').classList.toggle('active', type === 'plus');
+  document.getElementById('btn-minus').classList.toggle('active', type === 'minus');
+};
+
+window.doAddPoints = async function() {
+  const pts  = parseInt(document.getElementById('pts-input').value);
+  const note = document.getElementById('note-input').value.trim();
+  if (!pts || pts <= 0) return toast('請輸入有效的點數 🔢');
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+
+  const delta = selectedType === 'plus' ? pts : -pts;
+  const field = selectedKid === 'k1' ? 'score_k1' : 'score_k2';
+  const newScore = Math.max(0, (scores[selectedKid] || 0) + delta);
+  const kidName = selectedKid === 'k1' ? family.kid1 : family.kid2;
+  const roleNames = { dad:'👨 爸爸', mom:'👩 媽媽' };
+  const now = new Date();
+  const timeStr = now.toLocaleString('zh-TW', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+
+  try {
+    await sb.from('families').update({ [field]: newScore }).eq('id', family.id);
+    await sb.from('records').insert({
+      family_id: family.id,
+      kid: selectedKid,
+      type: selectedType,
+      pts, delta,
+      note: note || '（未填備注）',
+      time: timeStr,
+      operator: roleNames[currentRole],
+      ts: now.getTime()
     });
-    if (!filtered.length) { list.innerHTML = '<div class="empty-state">還沒有紀錄哦 ✨</div>'; return; }
-    list.innerHTML = filtered.map(r => {
-      const kidName  = r.kid === 'kid1' ? cfg.kid1 : cfg.kid2;
-      const kidClass = r.kid === 'kid1' ? 'shawn' : 'ray';
-      const sign     = r.delta > 0 ? '+' : '';
-      const ptsClass = r.type === 'plus' ? 'plus-pts' : 'minus-pts';
-      const icon     = r.type === 'plus' ? '👍' : '👎';
-      const op       = r.operator ? ` · ${r.operator}` : '';
-      return `
-        <div class="history-item ${kidClass}-item">
-          <div class="hi-badge">${icon}</div>
-          <div class="hi-body">
-            <div class="hi-top">
-              <span class="hi-name">${esc(kidName)}</span>
-              <span class="hi-pts ${ptsClass}">${sign}${r.delta} 點</span>
-            </div>
-            <div class="hi-note">${esc(r.note)}</div>
-          </div>
-          <div class="hi-time">${r.time}${op}</div>
-        </div>`;
-    }).join('');
-  }
+    document.getElementById('pts-input').value  = '';
+    document.getElementById('note-input').value = '';
+    toast(`${kidName} ${delta > 0 ? '+' : ''}${delta} 點！`);
+    await loadData();
+  } catch(e) { toast('儲存失敗，請檢查網路 😢'); }
+  btn.disabled = false;
+};
 
-  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-  window.showToast = function(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2400);
-  };
+/* ── CLEAR ── */
+window.doClearAll = async function() {
+  if (!confirm('確定要清除所有紀錄並重置點數嗎？')) return;
+  try {
+    await sb.from('families').update({ score_k1:0, score_k2:0 }).eq('id', family.id);
+    await sb.from('records').delete().eq('family_id', family.id);
+    toast('已清除所有紀錄 🗑️');
+    await loadData();
+  } catch(e) { toast('清除失敗 😢'); }
+};
+
+/* ── HISTORY ── */
+window.setFilter = function(f) {
+  currentFilter = f;
+  ['all','k1','k2','plus','minus'].forEach(k =>
+    document.getElementById('chip-' + k)?.classList.toggle('active', k === f)
+  );
+  renderHistory();
+};
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  const filtered = allRecords.filter(r => {
+    if (currentFilter === 'all') return true;
+    if (currentFilter === 'k1' || currentFilter === 'k2') return r.kid === currentFilter;
+    if (currentFilter === 'plus'  || currentFilter === 'minus') return r.type === currentFilter;
+    return true;
+  });
+  if (!filtered.length) { list.innerHTML = '<div class="empty">還沒有紀錄哦 ✨</div>'; return; }
+
+  list.innerHTML = filtered.map(r => {
+    const isK1   = r.kid === 'k1';
+    const kname  = isK1 ? family.kid1 : family.kid2;
+    const ktheme = isK1 ? (family.color_k1 || 'rose') : (family.color_k2 || 'purple');
+    const t      = THEMES[ktheme];
+    const sign   = r.delta > 0 ? '+' : '';
+    const ptsClass = r.type === 'plus' ? 'pts-plus' : 'pts-minus';
+    const icon   = r.type === 'plus' ? '👍' : '👎';
+    const op     = r.operator ? ` · ${r.operator}` : '';
+    return `<div class="h-item" style="border-left-color:${t.mid}">
+      <div class="h-icon">${icon}</div>
+      <div class="h-body">
+        <div class="h-top">
+          <span class="h-name" style="color:${t.color}">${esc(kname)}</span>
+          <span class="h-pts ${ptsClass}">${sign}${r.delta} 點</span>
+        </div>
+        <div class="h-note">${esc(r.note)}</div>
+      </div>
+      <div class="h-time">${r.time}${op}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ── UTILS ── */
+function v(id) { return document.getElementById(id).value.trim(); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
 }
 </script>
 </body>
