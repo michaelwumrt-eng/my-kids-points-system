@@ -10,7 +10,7 @@
 ### 1-1 建立帳號與專案
 1. 前往 [supabase.com](https://supabase.com)，用 Google 或 GitHub 登入
 2. 點「New Project」
-3. 填入專案名稱（例如 `kids-points`），設定資料庫密碼(Pointsystem@2026)，選擇區域（建議選 **Southeast Asia - Singapore**）
+3. 填入專案名稱（例如 `kids-points`），設定資料庫密碼，選擇區域（建議選 **Southeast Asia - Singapore**）
 4. 等待約 1 分鐘建立完成
 
 ### 1-2 建立資料表
@@ -25,6 +25,8 @@ create table families (
   kid2 text not null,
   pwd_dad text not null,
   pwd_mom text not null,
+  color_k1 text default 'rose',
+  color_k2 text default 'purple',
   score_k1 integer default 0,
   score_k2 integer default 0,
   created_at timestamptz default now()
@@ -51,6 +53,13 @@ alter table records enable row level security;
 
 create policy "allow all families" on families for all using (true) with check (true);
 create policy "allow all records" on records for all using (true) with check (true);
+```
+
+如果你前面已經照舊版說明建立過資料表，請再到 **SQL Editor** 執行這段補救 SQL：
+
+```sql
+alter table families add column if not exists color_k1 text default 'rose';
+alter table families add column if not exists color_k2 text default 'purple';
 ```
 
 ### 1-3 取得 API 資訊

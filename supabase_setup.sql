@@ -34,3 +34,8 @@ alter table records enable row level security;
 
 create policy "allow all families" on families for all using (true) with check (true);
 create policy "allow all records"  on records  for all using (true) with check (true);
+
+
+-- 如果你曾用舊版 README 建過 families，補上顏色欄位
+alter table families add column if not exists color_k1 text default 'rose';
+alter table families add column if not exists color_k2 text default 'purple';

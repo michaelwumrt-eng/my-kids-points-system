@@ -710,8 +710,8 @@ body {
    填入你的 Supabase URL 和 anon key
    取得方式見「部署說明.md」
 ════════════════════════════════════════════════ */
-const SUPABASE_URL     = 'https://crcafciifnicheleuzlp.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNyY2FmY2lpZm5pY2hlbGV1emxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDUzMDcsImV4cCI6MjA5MDgyMTMwN30.BrvFTjt_FyJfPS8XNCxoI8xBqN6qExnLDYHkNTXWqBU';
+const SUPABASE_URL     = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 
 /* ── 5 種顏色主題定義 ── */
 const THEMES = {
@@ -876,7 +876,14 @@ window.doSetup = async function() {
     color_k1: kid1Color, color_k2: kid2Color,
     score_k1: 0, score_k2: 0
   });
-  if (error) return (err.textContent = '建立失敗：' + error.message);
+if (error) {
+  const msg = error.message || '未知錯誤';
+  if (msg.includes("color_k1") || msg.includes("color_k2")) {
+    err.textContent = '建立失敗：Supabase 的 families 資料表缺少 color_k1 / color_k2 欄位，請回到 SQL Editor 執行 README 裡的補救 SQL。';
+    return;
+  }
+  return (err.textContent = '建立失敗：' + msg);
+}
 
   localStorage.setItem(LOCAL_KEY, id);
   family = { id, name: familyName, kid1, kid2, pwd_dad: pwdDad, pwd_mom: pwdMom,
