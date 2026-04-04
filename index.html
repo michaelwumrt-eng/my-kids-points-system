@@ -382,6 +382,28 @@ body {
 .settings-actions .btn-primary {
   margin-top: 0;
 }
+.settings-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: #fff;
+  color: var(--sky-deep);
+  font-family: 'Baloo 2', cursive;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.settings-toggle span:last-child {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.settings-body.hidden {
+  display: none;
+}
 
 /* ── SYNC BAR ── */
 .sync-bar {
@@ -804,8 +826,12 @@ body {
 
     <div class="panel">
       <div class="panel-head">
-        <div class="panel-title">⚙️ 家庭設定</div>
+        <button class="settings-toggle" onclick="toggleSettingsPanel()">
+          <span>⚙️ 家庭設定</span>
+          <span id="settings-toggle-text">展開</span>
+        </button>
       </div>
+      <div class="settings-body hidden" id="settings-body">
       <div class="section-sub" style="margin-bottom:14px;">需要修改家庭名稱、小孩資料或密碼時，可以直接在這裡更新。</div>
 
       <div class="field">
@@ -879,6 +905,7 @@ body {
         <button class="btn-primary" style="flex:1;" id="save-settings-btn" onclick="saveSettings()">儲存設定</button>
       </div>
       <div class="err" id="settings-err"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -891,8 +918,8 @@ body {
    填入你的 Supabase URL 和 anon key
    取得方式見「部署說明.md」
 ════════════════════════════════════════════════ */
-const SUPABASE_URL     = 'https://crcafciifnicheleuzlp.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNyY2FmY2lpZm5pY2hlbGV1emxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDUzMDcsImV4cCI6MjA5MDgyMTMwN30.BrvFTjt_FyJfPS8XNCxoI8xBqN6qExnLDYHkNTXWqBU';
+const SUPABASE_URL     = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 
 /* ── 5 種顏色主題定義 ── */
 const THEMES = {
@@ -926,6 +953,7 @@ let editKid1Color = 'rose';
 let editKid2Color = 'purple';
 let editKid1Gender = 'boy';
 let editKid2Gender = 'girl';
+let settingsOpen = false;
 
 const LOCAL_KEY = 'kidspoints_family_id';
 
@@ -1019,6 +1047,14 @@ function syncColorButtons(cpId, theme) {
   document.querySelectorAll(`#${cpId} .cp-swatch`).forEach(s =>
     s.classList.toggle('selected', s.dataset.theme === theme)
   );
+}
+
+function setSettingsOpen(open) {
+  settingsOpen = !!open;
+  const body = document.getElementById('settings-body');
+  const text = document.getElementById('settings-toggle-text');
+  if (body) body.classList.toggle('hidden', !settingsOpen);
+  if (text) text.textContent = settingsOpen ? '收起' : '展開';
 }
 
 function showScreen(id) {
@@ -1125,6 +1161,12 @@ function fillSettingsForm() {
   document.getElementById('settings-err').textContent = '';
 }
 
+window.toggleSettingsPanel = function() {
+  if (!family) return;
+  if (!settingsOpen) fillSettingsForm();
+  setSettingsOpen(!settingsOpen);
+};
+
 /* ── SETUP ── */
 window.doSetup = async function() {
   const familyName = v('s-family');
@@ -1198,6 +1240,7 @@ function loginSuccess(role) {
   document.getElementById('topbar-who').textContent = `登入身份：${names[role]}`;
   showScreen('screen-app');
   fillSettingsForm();
+  setSettingsOpen(false);
   loadData();
   if (pollInterval) clearInterval(pollInterval);
   pollInterval = setInterval(loadData, 8000);
@@ -1265,6 +1308,7 @@ window.switchFamily = function() {
   sessionStorage.removeItem('kp_role');
   if (pollInterval) clearInterval(pollInterval);
   family = null;
+  setSettingsOpen(false);
   showSetup();
 };
 
@@ -1310,6 +1354,7 @@ window.saveSettings = async function() {
   applyThemes();
   applyNames();
   fillSettingsForm();
+  setSettingsOpen(false);
   toast('家庭設定已更新');
 };
 
