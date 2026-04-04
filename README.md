@@ -10,7 +10,7 @@
 ### 1-1 建立帳號與專案
 1. 前往 [supabase.com](https://supabase.com)，用 Google 或 GitHub 登入
 2. 點「New Project」
-3. 填入專案名稱（例如 `kids-points`），設定資料庫密碼(pointsystem2026)，選擇區域（建議選 **Southeast Asia - Singapore**）
+3. 填入專案名稱（例如 `kids-points`），設定資料庫密碼(Pointsystem@2026)，選擇區域（建議選 **Southeast Asia - Singapore**）
 4. 等待約 1 分鐘建立完成
 
 ### 1-2 建立資料表
