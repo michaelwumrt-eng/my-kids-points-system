@@ -628,14 +628,14 @@ body {
 
     <!-- 小孩一 -->
     <div class="field">
-      <label>👦 小孩一名字</label>
+      <label><span id="setup-k1-label-icon">👦🏻</span> 小孩一名字</label>
       <input id="s-kid1" placeholder="例如：小明" maxlength="10">
     </div>
     <div class="field">
       <div class="cp-label">小孩一的圖示</div>
       <div class="choice-row">
-        <button class="choice-btn active" id="gender-k1-boy" onclick="pickGender(1,'boy',this)">👦 男孩</button>
-        <button class="choice-btn" id="gender-k1-girl" onclick="pickGender(1,'girl',this)">👧 女孩</button>
+        <button class="choice-btn active" id="gender-k1-boy" onclick="pickGender(1,'boy',this)">👦🏻 男孩</button>
+        <button class="choice-btn" id="gender-k1-girl" onclick="pickGender(1,'girl',this)">🧒🏻 女孩</button>
       </div>
     </div>
     <div class="field">
@@ -651,14 +651,14 @@ body {
 
     <!-- 小孩二 -->
     <div class="field">
-      <label>👧 小孩二名字</label>
+      <label><span id="setup-k2-label-icon">👧🏻</span> 小孩二名字</label>
       <input id="s-kid2" placeholder="例如：小美" maxlength="10">
     </div>
     <div class="field">
       <div class="cp-label">小孩二的圖示</div>
       <div class="choice-row">
-        <button class="choice-btn" id="gender-k2-boy" onclick="pickGender(2,'boy',this)">👦 男孩</button>
-        <button class="choice-btn active" id="gender-k2-girl" onclick="pickGender(2,'girl',this)">👧 女孩</button>
+        <button class="choice-btn" id="gender-k2-boy" onclick="pickGender(2,'boy',this)">👶🏻 男孩</button>
+        <button class="choice-btn active" id="gender-k2-girl" onclick="pickGender(2,'girl',this)">👧🏻 女孩</button>
       </div>
     </div>
     <div class="field">
@@ -822,8 +822,8 @@ body {
           <div class="field">
             <div class="cp-label">小孩一圖示</div>
             <div class="choice-row">
-              <button class="choice-btn active" id="edit-gender-k1-boy" onclick="pickEditGender(1,'boy',this)">👦 男孩</button>
-              <button class="choice-btn" id="edit-gender-k1-girl" onclick="pickEditGender(1,'girl',this)">👧 女孩</button>
+              <button class="choice-btn active" id="edit-gender-k1-boy" onclick="pickEditGender(1,'boy',this)">👦🏻 男孩</button>
+              <button class="choice-btn" id="edit-gender-k1-girl" onclick="pickEditGender(1,'girl',this)">🧒🏻 女孩</button>
             </div>
           </div>
           <div class="field">
@@ -846,8 +846,8 @@ body {
           <div class="field">
             <div class="cp-label">小孩二圖示</div>
             <div class="choice-row">
-              <button class="choice-btn" id="edit-gender-k2-boy" onclick="pickEditGender(2,'boy',this)">👦 男孩</button>
-              <button class="choice-btn active" id="edit-gender-k2-girl" onclick="pickEditGender(2,'girl',this)">👧 女孩</button>
+              <button class="choice-btn" id="edit-gender-k2-boy" onclick="pickEditGender(2,'boy',this)">👶🏻 男孩</button>
+              <button class="choice-btn active" id="edit-gender-k2-girl" onclick="pickEditGender(2,'girl',this)">👧🏻 女孩</button>
             </div>
           </div>
           <div class="field">
@@ -891,8 +891,8 @@ body {
    填入你的 Supabase URL 和 anon key
    取得方式見「部署說明.md」
 ════════════════════════════════════════════════ */
-const SUPABASE_URL     = 'https://crcafciifnicheleuzlp.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNyY2FmY2lpZm5pY2hlbGV1emxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDUzMDcsImV4cCI6MjA5MDgyMTMwN30.BrvFTjt_FyJfPS8XNCxoI8xBqN6qExnLDYHkNTXWqBU';
+const SUPABASE_URL     = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 
 /* ── 5 種顏色主題定義 ── */
 const THEMES = {
@@ -943,6 +943,7 @@ window.pickGender = function(kid, gender, el) {
   el.classList.add('active');
   if (kid === 1) kid1Gender = gender;
   else kid2Gender = gender;
+  updateSetupIcons();
 };
 
 window.pickEditGender = function(kid, gender, el) {
@@ -999,6 +1000,13 @@ async function fetchFamily(id) {
 function getKidIcon(kid, gender) {
   const kidIcons = GENDER_ICONS[kid] || GENDER_ICONS.k1;
   return kidIcons[gender] || kidIcons.boy;
+}
+
+function updateSetupIcons() {
+  const k1 = document.getElementById('setup-k1-label-icon');
+  const k2 = document.getElementById('setup-k2-label-icon');
+  if (k1) k1.textContent = getKidIcon('k1', kid1Gender);
+  if (k2) k2.textContent = getKidIcon('k2', kid2Gender);
 }
 
 function syncChoiceButtons(prefix, value) {
